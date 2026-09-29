@@ -47,6 +47,8 @@ internal sealed class StepContentView : ViewBase
     private CancellationTokenSource? _cancellation;
     private bool _checked;
     private bool _building;
+    private bool _checking;
+    private MasterData? _seedMaster;
 
     public StepContentView(AppServices services, AppState state) : base(services, state)
     {
@@ -215,10 +217,18 @@ internal sealed class StepContentView : ViewBase
 
     private async Task CheckAsync(bool showSummary = false, string? fetchMessage = null)
     {
+        if (_checking)
+        {
+            return; // 照合が重ならないようにする（基準の二重登録を防ぐ）
+        }
+
+        _checking = true;
+        var wasBusy = !_download.Enabled;
+        SetBusy(true, "公式の最新内容と照合しています…");
         try
         {
-            _progressText.Text = "公式の最新内容と照合しています…";
             var master = Services.LoadSeedMaster();
+            _seedMaster = master;
             _rows = await Task.Run(() => Services.StepContent.Check(master));
             ShowRows();
             var changed = _rows.Count(r => r.Status == StepReviewStatus.Changed);
@@ -243,6 +253,14 @@ internal sealed class StepContentView : ViewBase
         catch (Exception ex)
         {
             ShowError("照合できません", ex);
+        }
+        finally
+        {
+            _checking = false;
+            if (!wasBusy)
+            {
+                SetBusy(false);
+            }
         }
     }
 
@@ -327,7 +345,7 @@ internal sealed class StepContentView : ViewBase
 
     private StepTemplate? SeedStep(string key)
     {
-        var master = Services.LoadSeedMaster();
+        var master = _seedMaster ??= Services.LoadSeedMaster();
         return master.Steps.Concat(master.ScenarioSteps).FirstOrDefault(s => s.Key == key);
     }
 
@@ -512,15 +530,15 @@ internal sealed class StepContentView : ViewBase
         }
     }
 
-    private void SetBusy(bool busy)
+    private void SetBusy(bool busy, string? message = null)
     {
         _download.Enabled = !busy;
         _check.Enabled = !busy;
-        _cancel.Enabled = busy;
+        _cancel.Enabled = busy && message is null;
         if (busy)
         {
             _progress.Value = 0;
-            _progressText.Text = "MS Learn から取得しています…";
+            _progressText.Text = message ?? "MS Learn から取得しています…";
         }
     }
 

@@ -100,7 +100,7 @@ public class StepBodyTests
         Assert.Null(guide.AllSteps.Single(s => s.Key == "APP.from_list").ContentNote);
 
         Assert.Contains("公式の最新手順を反映", HtmlExporter.Export(guide));
-        Assert.Contains(step.ContentNote, MarkdownExporter.Export(guide));
+        Assert.Contains(step.ContentNote!, MarkdownExporter.Export(guide));
         Assert.Contains("［更新］" + step.ContentNote, TextExporter.Export(guide));
     }
 }
@@ -168,6 +168,21 @@ public class StepContentServiceTests
         Assert.Equal(new DateTime(2026, 5, 1), changed.BaselineDate);
         Assert.Equal(3, changed.OfficialSteps.Count);
         Assert.Equal(StepReviewStatus.Changed, _service.Check(_master)[0].Status);   // 要確認が先頭に並ぶ
+    }
+
+    [Fact]
+    public void 初回でも前回の取込から公式の更新日が変わったページは要確認にする()
+    {
+        // 前回取得（5/1）→ 今回取得（9/15）で内容が変わったが、手順の基準はまだ無い
+        SavePage(CreateBlank, new DateTime(2026, 9, 15), "サインインする", "新しい操作");
+        var row = Row("APP.create");
+        Assert.Equal(StepReviewStatus.Changed, row.Status);
+        Assert.False(row.IsNewBaseline);
+        Assert.Equal(new DateTime(2026, 5, 1), row.BaselineDate);
+        Assert.Equal(StepReviewStatus.Changed, Row("APP.create").Status);   // 確認するまで要確認のまま
+
+        _service.AcceptCurrent(row);
+        Assert.Equal(StepReviewStatus.UpToDate, Row("APP.create").Status);
     }
 
     [Fact]

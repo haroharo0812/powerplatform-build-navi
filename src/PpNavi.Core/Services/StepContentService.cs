@@ -25,6 +25,9 @@ public sealed class StepContentService(StepUpdateRepository updates, SpecReposit
     public const string OfficialHeader = "【MS Learn の最新手順";
     public const int MaxOfficialSteps = 20;
 
+    /// <summary>「前の内容が分からないので確認するまで要確認」を表す基準ハッシュ。</summary>
+    public const string UnreviewedHash = "UNREVIEWED";
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -45,17 +48,14 @@ public sealed class StepContentService(StepUpdateRepository updates, SpecReposit
         var reviews = updates.GetReviews();
         var active = updates.GetActiveUpdates();
         var rows = new List<StepReviewRow>();
+        var steps = master.Steps.Concat(master.ScenarioSteps).Where(s => DocKeyOf(s) is not null).ToList();
+        var docs = specs.GetDocDetails(steps.Select(s => DocKeyOf(s)!));   // 1 回でまとめて引く
 
-        foreach (var step in master.Steps.Concat(master.ScenarioSteps))
+        foreach (var step in steps)
         {
-            var key = DocKeyOf(step);
-            if (key is null)
-            {
-                continue;
-            }
-
+            var key = DocKeyOf(step)!;
             var feature = master.FindFeature(step.FeatureCode);
-            var doc = specs.GetDocDetail(key);
+            docs.TryGetValue(key, out var doc);
             reviews.TryGetValue(step.Key, out var review);
             active.TryGetValue(step.Key, out var update);
 
@@ -74,10 +74,20 @@ public sealed class StepContentService(StepUpdateRepository updates, SpecReposit
                 }
                 else if (review is null || !string.Equals(review.DocKey, key, StringComparison.OrdinalIgnoreCase))
                 {
-                    // 初回（または参照先を付け替えた手順）は、いまの公式を基準にする
-                    updates.SaveReview(step.Key, key, hash, doc.MsDate);
-                    review = new StepUpdateRepository.Review(step.Key, key, hash, doc.MsDate, DateTime.Now);
-                    isNew = true;
+                    if (doc.PrevMsDate is { } prev && doc.MsDate is { } now && prev.Date != now.Date)
+                    {
+                        // 初回でも、前回の取込から公式の更新日が変わっていれば、変わる前の内容は分からないので要確認にする
+                        updates.SaveReview(step.Key, key, UnreviewedHash, prev);
+                        review = new StepUpdateRepository.Review(step.Key, key, UnreviewedHash, prev, DateTime.Now);
+                        status = StepReviewStatus.Changed;
+                    }
+                    else
+                    {
+                        // 初回（または参照先を付け替えた手順）は、いまの公式を基準にする
+                        updates.SaveReview(step.Key, key, hash, doc.MsDate);
+                        review = new StepUpdateRepository.Review(step.Key, key, hash, doc.MsDate, DateTime.Now);
+                        isNew = true;
+                    }
                 }
                 else if (!string.Equals(review.Hash, hash, StringComparison.Ordinal))
                 {

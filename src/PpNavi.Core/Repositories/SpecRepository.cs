@@ -212,6 +212,30 @@ public sealed class SpecRepository(SqlDatabase database)
             """, new { key, status = Limit(status, 200) });
 
     /// <summary>手順書に載せるページ情報をまとめて引く（見つからないキーは結果に含まれない）。</summary>
+    /// <summary>複数ページの詳細（見出し・手順すべて）を 1 回でまとめて引く（⑦ の照合用）。</summary>
+    public Dictionary<string, DocInfo> GetDocDetails(IEnumerable<string> keys)
+    {
+        var result = GetDocInfos(keys, int.MaxValue);
+        if (result.Count == 0)
+        {
+            return result;
+        }
+
+        foreach (var (key, level, text) in database.Query("""
+                     SELECT page_key, level, text FROM dbo.t_doc_heading
+                      WHERE page_key IN (SELECT value FROM STRING_SPLIT(@keys, '|'))
+                      ORDER BY page_key, seq
+                     """, r => (r.GetString(0), (int)r.GetByte(1), r.GetString(2)), new { keys = string.Join("|", result.Keys) }))
+        {
+            if (result.TryGetValue(key, out var info))
+            {
+                info.Headings.Add(new PageHeading(level, text));
+            }
+        }
+
+        return result;
+    }
+
     public Dictionary<string, DocInfo> GetDocInfos(IEnumerable<string> keys, int maxSteps = 12)
     {
         var list = keys.Distinct(StringComparer.OrdinalIgnoreCase).ToList();

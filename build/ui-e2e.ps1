@@ -279,12 +279,15 @@ try {
     $message = Close-MessageBox '手順の内容更新' '07a_手順の内容更新_取得結果.png' 300
     Write-Host "  手順の内容更新: $message"
 
-    # 公式が更新された状態を再現する（検証用。1 手順の確認基準だけを古い値にする）
-    & sqlcmd -S '.\SQLEXPRESS' -E -d PpBuildNaviDb -Q "SET NOCOUNT ON; UPDATE dbo.t_step_review SET baseline_hash = 'SIMULATED-OLD', baseline_date = '2026-01-01' WHERE step_key = 'CLOUD_FLOW.approval';" | Out-Null
-    Invoke-Button $root '取得せずに差分だけ確認'
-    Start-Sleep -Seconds 4
+    Start-Sleep -Seconds 2
     Save-Window $handle '07b_手順の内容更新_公式が更新された手順.png'
-    Invoke-Button $root 'この内容で更新'
+
+    # 要確認の手順があれば、選ばれている 1 件に公式の最新手順を追記してみる。
+    # 検証で入れた更新は最後に取り消して「要確認」に戻す（実際に反映するかは利用者が決める）
+    $before = "$(& sqlcmd -S '.\SQLEXPRESS' -E -d PpBuildNaviDb -h -1 -W -Q 'SET NOCOUNT ON; SELECT ISNULL(MAX(update_id), 0) FROM dbo.t_step_update;' | Select-Object -First 1)".Trim()
+    $apply = Wait-Element $root 'この内容で更新' ([System.Windows.Automation.ControlType]::Button)
+    if (-not $apply.Current.IsEnabled) { throw '要確認の手順が無いため、更新の操作を確かめられません。' }
+    $apply.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Start-Sleep -Seconds 4
     $filter = Wait-Element $root '表示する手順' ([System.Windows.Automation.ControlType]::ComboBox)
     $filter.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
@@ -299,6 +302,8 @@ try {
     Invoke-Button $root '構築手順を作成'
     Start-Sleep -Seconds 4
     Save-Window $handle '04d_構築手順書_更新した手順を含む.png'
+    & sqlcmd -S '.\SQLEXPRESS' -E -d PpBuildNaviDb -Q "SET NOCOUNT ON; UPDATE dbo.t_step_review SET baseline_hash = 'UNREVIEWED' WHERE step_key IN (SELECT step_key FROM dbo.t_step_update WHERE update_id > $before); DELETE FROM dbo.t_step_update WHERE update_id > $before;" | Out-Null
+    Write-Host '  手順の内容更新: 検証で入れた更新を取り消し、要確認に戻しました'
 
     # 取込の履歴（2 回目以降は「新規」「更新」の件数で前回との差が分かる）
     Select-Tab $root '① 最新仕様の取込'
