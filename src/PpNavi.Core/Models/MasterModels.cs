@@ -116,7 +116,27 @@ public sealed class StepTemplate
     public required string Body { get; init; }
     public string? Check { get; init; }
 
+    /// <summary>⑦ で MS Learn の最新手順を反映した場合の説明（seed のままなら null）。</summary>
+    public string? ContentNote { get; init; }
+
     public bool IsScenarioStep => ScenarioCode is not null;
+
+    /// <summary>本文などを差し替えた写しを作る（元のテンプレートは変えない）。</summary>
+    public StepTemplate WithContent(string title, string body, string? check, string note) => new()
+    {
+        Key = Key,
+        FeatureCode = FeatureCode,
+        ScenarioCode = ScenarioCode,
+        Phase = Phase,
+        SortNo = SortNo,
+        Title = title,
+        When = When,
+        DocRef = DocRef,
+        Minutes = Minutes,
+        Body = body,
+        Check = check,
+        ContentNote = note,
+    };
 }
 
 public sealed class ScenarioDef

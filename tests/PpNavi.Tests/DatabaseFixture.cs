@@ -42,6 +42,8 @@ public sealed partial class DatabaseFixture
     {
         Database.Execute("""
             DELETE FROM dbo.t_guide;
+            DELETE FROM dbo.t_step_update;
+            DELETE FROM dbo.t_step_review;
             DELETE FROM dbo.u_scenario;
             DELETE FROM dbo.t_scenario_candidate;
             DELETE FROM dbo.m_case_source;

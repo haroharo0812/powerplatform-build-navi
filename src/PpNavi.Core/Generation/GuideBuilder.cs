@@ -348,6 +348,7 @@ public sealed class GuideBuilder(MasterData master)
             FeatureName = DisplayName(feature),
             Phase = template.Phase,
             IsScenarioStep = template.IsScenarioStep,
+            ContentNote = template.ContentNote,
             Doc = ResolveSourceAware(template, snapshot, docs),
         };
     }

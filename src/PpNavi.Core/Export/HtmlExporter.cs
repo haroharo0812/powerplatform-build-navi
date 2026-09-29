@@ -40,6 +40,8 @@ public static class HtmlExporter
         .tags{margin-top:4px;font-size:12px;color:#57606a}
         .tag{display:inline-block;border:1px solid #d0d4da;border-radius:10px;padding:0 8px;margin-right:4px;background:#fff}
         .tag.sc{border-color:#e3a33a;color:#8a5a00;background:#fff6e5}
+        .tag.upd{border-color:#2e9e57;color:#1d6b3a;background:#eefaf1}
+        .updnote{margin:6px 0 0;font-size:12px;color:#1d6b3a}
         .step .content{padding:4px 16px 0}
         .step ol{margin:8px 0 8px 1.4em;padding:0}
         .step ol li{margin:3px 0}
@@ -175,7 +177,16 @@ public static class HtmlExporter
             sb.Append("<span class=\"tag sc\">シナリオ固有</span>");
         }
 
+        if (step.ContentNote is not null)
+        {
+            sb.Append($"<span class=\"tag upd\" title=\"{E(step.ContentNote)}\">公式の最新手順を反映</span>");
+        }
+
         sb.AppendLine("</div></div><div class=\"content\">");
+        if (step.ContentNote is not null)
+        {
+            sb.AppendLine($"<p class=\"updnote\">{E(step.ContentNote)}</p>");
+        }
 
         var items = BodyLines.Parse(step.Body);
         var inList = false;

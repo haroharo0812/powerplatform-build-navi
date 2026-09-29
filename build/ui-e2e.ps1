@@ -272,6 +272,34 @@ try {
     Start-Sleep -Seconds 4
     Save-Window $handle '04c_構築手順書_追加したシナリオから作成.png'
 
+    # ---- ⑦ 手順の内容更新 -----------------------------------------------
+    Select-Tab $root '⑦ 手順の内容更新'
+    Start-Sleep -Seconds 3
+    Invoke-Button $root 'MS Learn から最新を取得して差分を確認'
+    $message = Close-MessageBox '手順の内容更新' '07a_手順の内容更新_取得結果.png' 300
+    Write-Host "  手順の内容更新: $message"
+
+    # 公式が更新された状態を再現する（検証用。1 手順の確認基準だけを古い値にする）
+    & sqlcmd -S '.\SQLEXPRESS' -E -d PpBuildNaviDb -Q "SET NOCOUNT ON; UPDATE dbo.t_step_review SET baseline_hash = 'SIMULATED-OLD', baseline_date = '2026-01-01' WHERE step_key = 'CLOUD_FLOW.approval';" | Out-Null
+    Invoke-Button $root '取得せずに差分だけ確認'
+    Start-Sleep -Seconds 4
+    Save-Window $handle '07b_手順の内容更新_公式が更新された手順.png'
+    Invoke-Button $root 'この内容で更新'
+    Start-Sleep -Seconds 4
+    $filter = Wait-Element $root '表示する手順' ([System.Windows.Automation.ControlType]::ComboBox)
+    $filter.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Start-Sleep -Milliseconds 400
+    (Wait-Element $filter '本文を更新した手順' ([System.Windows.Automation.ControlType]::ListItem)).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $filter.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+    Start-Sleep -Seconds 2
+    Save-Window $handle '07c_手順の内容更新_更新後.png'
+
+    # 更新した本文が手順書に反映されることを確認する
+    Select-Tab $root '② 機能群から選ぶ'
+    Invoke-Button $root '構築手順を作成'
+    Start-Sleep -Seconds 4
+    Save-Window $handle '04d_構築手順書_更新した手順を含む.png'
+
     # 取込の履歴（2 回目以降は「新規」「更新」の件数で前回との差が分かる）
     Select-Tab $root '① 最新仕様の取込'
     Save-Window $handle '01e_最新仕様の取込_履歴.png'

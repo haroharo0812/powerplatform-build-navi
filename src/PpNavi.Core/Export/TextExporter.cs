@@ -82,6 +82,11 @@ public static class TextExporter
                     sb.AppendLine($"  ［確認］{step.Check}");
                 }
 
+                if (step.ContentNote is not null)
+                {
+                    sb.AppendLine($"  ［更新］{step.ContentNote}");
+                }
+
                 if (step.Doc is { } doc)
                 {
                     sb.AppendLine($"  ［公式］{doc.Title ?? doc.Key}{(doc.MsDate is { } d ? $"（最終更新 {d:yyyy-MM-dd}）" : "")} {doc.StatusText}");

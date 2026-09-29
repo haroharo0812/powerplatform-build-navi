@@ -75,6 +75,8 @@ public sealed class GuideStep
     public StepPhase Phase { get; set; }
     public bool IsScenarioStep { get; set; }
     public GuideDocRef? Doc { get; set; }
+    /// <summary>MS Learn の最新手順を反映した手順なら、その説明。</summary>
+    public string? ContentNote { get; set; }
 }
 
 public sealed class GuideChapter

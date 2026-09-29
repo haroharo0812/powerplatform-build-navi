@@ -434,5 +434,47 @@ BEGIN
 END
 GO
 
+/* =====================================================================
+   手順の内容更新（MS Learn の最新の公式手順で手順本文を更新する）
+   ===================================================================== */
+
+/* 手順ごとに「最後に確認した公式ページの内容」を覚えておき、次の取得で変わったかを判定する */
+IF OBJECT_ID('dbo.t_step_review') IS NULL
+BEGIN
+    CREATE TABLE dbo.t_step_review
+    (
+        step_key      varchar(80)   NOT NULL,
+        doc_key       nvarchar(400) NOT NULL,
+        baseline_hash varchar(80)   NOT NULL,   /* 公式の手順・見出しのハッシュ */
+        baseline_date date          NULL,       /* そのときの公式の最終更新日（ms.date） */
+        reviewed_at   datetime2(0)  NOT NULL CONSTRAINT DF_t_step_review_at DEFAULT SYSDATETIME(),
+        CONSTRAINT PK_t_step_review PRIMARY KEY (step_key)
+    );
+END
+GO
+
+/* 手順本文の更新履歴。is_active = 1 の行が手順書に使われる（無ければ seed の本文） */
+IF OBJECT_ID('dbo.t_step_update') IS NULL
+BEGIN
+    CREATE TABLE dbo.t_step_update
+    (
+        update_id   int IDENTITY(1,1) NOT NULL,
+        step_key    varchar(80)    NOT NULL,
+        mode        varchar(20)    NOT NULL,   /* append = 公式手順を追記 / replace = 置き換え / manual = 手で編集 / import = JSON から */
+        title       nvarchar(200)  NOT NULL,
+        body        nvarchar(max)  NOT NULL,
+        check_text  nvarchar(2000) NULL,
+        doc_key     nvarchar(400)  NULL,
+        doc_url     nvarchar(800)  NULL,
+        doc_date    date           NULL,       /* 反映した公式ページの最終更新日 */
+        note        nvarchar(400)  NULL,
+        is_active   bit            NOT NULL CONSTRAINT DF_t_step_update_active DEFAULT 1,
+        created_at  datetime2(0)   NOT NULL CONSTRAINT DF_t_step_update_created DEFAULT SYSDATETIME(),
+        CONSTRAINT PK_t_step_update PRIMARY KEY (update_id)
+    );
+    CREATE INDEX IX_t_step_update_step ON dbo.t_step_update (step_key, is_active);
+END
+GO
+
 PRINT N'PpBuildNaviDb のスキーマを確認・作成しました。';
 GO

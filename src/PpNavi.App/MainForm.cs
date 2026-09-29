@@ -46,6 +46,7 @@ internal sealed class MainForm : Form
         AddTab("④ 構築手順書", new GuideView(services, _state));
         AddTab("⑤ 最新仕様を調べる", new SpecBrowserView(services, _state));
         AddTab("⑥ シナリオ候補（公開情報）", new ScenarioCandidateView(services, _state));
+        AddTab("⑦ 手順の内容更新", new StepContentView(services, _state));
 
         _status.Items.Add(_statusLabel);
         _status.Items.Add(_specLabel);
@@ -138,6 +139,11 @@ internal sealed class MainForm : Form
            Microsoft 公式の公開シナリオ集（アーキテクチャ センター・ケース スタディ）やキーワード検索、URL 指定で
            シナリオの候補を集めます。必要な候補だけを選んで［シナリオとして追加］すると ③ で使えます。
            候補と追加したシナリオには出典 URL が記録され、手順書にも出典として載ります。
+
+        ⑦ 手順の内容更新
+           ［MS Learn から最新を取得して差分を確認］で、手順が参照する公式ページを取り直し、前回確認した内容と比べます。
+           公式が更新された手順は、公式の最新手順を追記・置き換え（手で編集も可）して本文を更新できます。
+           更新は SQL Server に履歴として残り、seed の本文に戻せます。JSON への書き出し・読み込みもできます。
         """;
 
     private void AddTab(string title, ViewBase view)

@@ -20,6 +20,8 @@ public sealed class AppServices
         Specs = new SpecRepository(Database);
         Guides = new GuideRepository(Database);
         Candidates = new CandidateRepository(Database);
+        StepUpdates = new StepUpdateRepository(Database);
+        StepContent = new StepContentService(StepUpdates, Specs);
         SeedDirectory = seedDirectory ?? Path.Combine(AppContext.BaseDirectory, "seed");
     }
 
@@ -29,9 +31,15 @@ public sealed class AppServices
     public SpecRepository Specs { get; }
     public GuideRepository Guides { get; }
     public CandidateRepository Candidates { get; }
+    public StepUpdateRepository StepUpdates { get; }
+    public StepContentService StepContent { get; }
     public string SeedDirectory { get; }
 
-    public MasterData Master => _master ??= Masters.Load();
+    /// <summary>手順書に使うマスタ（seed に ⑦ で反映した本文の更新を当てたもの）。</summary>
+    public MasterData Master => _master ??= StepContentService.ApplyTo(Masters.Load(), StepUpdates.GetActiveUpdates());
+
+    /// <summary>seed のままのマスタ（⑦ で公式と比べる・本文を作る土台）。</summary>
+    public MasterData LoadSeedMaster() => Masters.Load();
 
     /// <summary>
     /// seed フォルダーの内容が DB と違えば、マスタを入れ替える（起動時に呼ぶ。ネットワークは使わない）。

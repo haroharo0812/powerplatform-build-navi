@@ -108,6 +108,11 @@ public static class MarkdownExporter
                     tags.Add("シナリオ固有");
                 }
 
+                if (step.ContentNote is not null)
+                {
+                    tags.Add(step.ContentNote);
+                }
+
                 sb.AppendLine($"*{string.Join(" / ", tags)}*");
                 sb.AppendLine();
 
