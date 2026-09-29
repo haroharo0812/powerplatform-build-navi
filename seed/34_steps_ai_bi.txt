@@ -1,0 +1,293 @@
+# =====================================================================
+# 手順テンプレート: Copilot Studio / AI Builder / Power BI
+# =====================================================================
+
+@step COPILOT_STUDIO.plan
+phase: 1
+sort: 10
+title: エージェントの役割と回答範囲を決める
+doc: microsoft-copilot-studio/fundamentals-what-is-copilot-studio
+minutes: 40
+body:
+1. 誰の・どんな質問に答えるか（例: 従業員の総務・人事に関する質問）と、答えない範囲を決める。
+2. 回答の根拠にする資料（規程・FAQ・マニュアル）の置き場所と最新版の管理者を決める。
+3. 回答できないときの案内先（問い合わせフォーム・担当部署）を決める。
+check: 想定質問 20 件と、それぞれの根拠資料の対応表ができていること。
+
+@step COPILOT_STUDIO.license
+phase: 1
+sort: 20
+title: Copilot Studio の利用条件を確認する
+doc: microsoft-copilot-studio/requirements-licensing-subscriptions
+minutes: 20
+body:
+1. テナントで Copilot Studio のライセンス（キャパシティ / 従量課金）が有効か、管理者に確認する。
+2. エージェントを作る環境を決める（環境ごとに作成できる人を制御できる）。
+3. メッセージ消費量の上限と、超過時の動作を管理者と共有する。
+check: 作成者が copilotstudio.microsoft.com で対象環境を選び、エージェントを新規作成できること。
+
+@step COPILOT_STUDIO.create
+phase: 2
+sort: 10
+title: エージェントを作成する
+doc: microsoft-copilot-studio/authoring-first-bot
+minutes: 30
+body:
+1. Copilot Studio（https://copilotstudio.microsoft.com）で［作成］>［新しいエージェント］を選ぶ。
+2. エージェントの名前・説明・指示（口調、回答の方針、答えない範囲）を日本語で入力する。
+3. 言語が日本語になっていることを確認して作成する。
+check: テスト ウィンドウで挨拶すると、指示どおりの口調で応答すること。
+
+@step COPILOT_STUDIO.knowledge
+phase: 2
+sort: 20
+title: ナレッジ（回答の根拠）を追加する
+doc: microsoft-copilot-studio/knowledge-copilot-studio
+minutes: 30
+body:
+1. エージェントの［ナレッジ］>［ナレッジの追加］で、SharePoint サイト・ファイル・公開 Web サイト・Dataverse から根拠を追加する。
+2. SharePoint を使う場合、回答は質問者がアクセスできる文書だけを根拠にする（利用者の権限が反映される）。
+3. 古い資料・下書きは根拠に含めない（フォルダーを分ける）。
+check: 想定質問を 5 件試し、根拠資料へのリンク付きで正しく回答すること。
+
+@step COPILOT_STUDIO.knowledge_sp
+phase: 2
+sort: 21
+title: SharePoint のリスト・文書をナレッジにする
+when: feature=SP_LISTS
+doc: microsoft-copilot-studio/knowledge-add-sharepoint
+minutes: 20
+body:
+1. ［ナレッジの追加］>［SharePoint］で、FAQ リストや規程のドキュメント ライブラリの URL を指定する。
+2. FAQ はリストで「質問」「回答」「分類」「更新日」を管理すると、更新が容易になる。
+3. 認証が「Microsoft で認証する」になっていることを確認する（SharePoint の権限が効く）。
+check: FAQ リストに追加した新しい質問に、エージェントが回答できること。
+
+@step COPILOT_STUDIO.topics
+phase: 2
+sort: 30
+title: 決まった流れはトピックで作る
+doc: microsoft-copilot-studio/authoring-create-edit-topics
+minutes: 45
+body:
+1. 申請受付・問い合わせ登録など、決まった質問を順番に聞く流れは［トピック］で作る。
+2. トリガー（どんな発話で開始するか）の説明を書き、［質問する］ノードで必要な情報を聞き取る。
+3. 聞き取った値を変数に入れ、確認メッセージを表示する。
+check: テスト ウィンドウで、トピックの開始から終了まで想定どおりに進むこと。
+
+@step COPILOT_STUDIO.flow
+phase: 3
+sort: 10
+title: エージェントから処理（フロー）を呼び出す
+when: feature=CLOUD_FLOW
+doc: microsoft-copilot-studio/advanced-flow
+minutes: 45
+body:
+1. エージェントの［ツール］>［ツールの追加］>［エージェント フロー］で、エージェントから呼び出すフローを作成する。
+2. 入力（トピックで聞き取った値）と出力（登録結果・受付番号）を定義する。
+3. トピックからフローを呼び出し、結果をメッセージで返す。
+check: 会話の中で入力した内容が、リスト等に登録されて受付番号が返ること。
+
+@step COPILOT_STUDIO.test
+phase: 4
+sort: 10
+title: 回答品質をテストする
+doc: microsoft-copilot-studio/authoring-test-bot
+minutes: 60
+body:
+1. 想定質問 20 件をテスト ウィンドウで試し、正答・誤答・回答不可を記録する。
+2. 誤答は、指示の追記・根拠資料の修正・トピックの追加で改善する。
+3. 答えてはいけない質問（個人情報・範囲外）に回答しないことを確認する。
+check: 想定質問の正答率が合格ライン（例: 90%）を超えていること。
+
+@step COPILOT_STUDIO.publish
+phase: 4
+sort: 20
+title: Teams・Microsoft 365 Copilot に公開する
+doc: microsoft-copilot-studio/publication-add-bot-to-microsoft-teams
+minutes: 30
+body:
+1. ［公開］でエージェントを発行する。
+2. ［チャネル］>［Teams と Microsoft 365 Copilot］でチャネルを有効にし、利用できる人（共有先）を設定する。
+3. 組織全体に配布する場合は、Teams 管理センターでの承認（組織のアプリ カタログへの登録）を依頼する。
+check: 利用者の Teams でエージェントを追加し、質問に回答が返ること。
+
+@step COPILOT_STUDIO.analytics
+phase: 5
+sort: 10
+title: 分析画面で利用状況と回答不可を確認する
+doc: microsoft-copilot-studio/analytics-overview
+minutes: 20
+body:
+1. ［分析］で会話数・解決率・エスカレーション率・満足度を確認する。
+2. 回答できなかった質問を拾い、ナレッジやトピックを追加する。
+3. 根拠資料の更新担当者と、更新時にエージェントへ反映されるまでの時間を共有する。
+check: 月次で回答不可の上位質問を確認し、改善の記録が残っていること。
+
+# =====================================================================
+# AI Builder
+# =====================================================================
+
+@step AI_BUILDER.select
+phase: 1
+sort: 10
+title: 使う AI モデルを選ぶ
+doc: ai-builder/model-types
+minutes: 30
+body:
+1. 処理したい書類・データに合うモデルを選ぶ: 請求書処理・領収書処理・ID 読み取り（事前構築済み）/ ドキュメント処理（独自様式）/ テキスト分類・プロンプト など。
+2. まず事前構築済みモデルで精度を確認し、足りない場合にカスタム モデルを検討する。
+3. 処理件数からクレジット消費量を見積もる。
+check: 対象書類のサンプル 10 件と、使うモデルの種類が決まっていること。
+
+@step AI_BUILDER.credit
+phase: 1
+sort: 20
+title: AI Builder クレジットを確認する
+doc: ai-builder/credit-management
+minutes: 20
+body:
+1. 管理センターの容量画面で、テナント・環境に割り当てられた AI Builder クレジットを確認する。
+2. 月間の処理ページ数から必要量を見積もり、不足する場合は追加購入または環境への割り当てを依頼する。
+3. 消費状況は「消費レポート」で確認できることを管理者と共有する。
+check: 対象環境に、見積もり以上のクレジットが割り当てられていること。
+
+@step AI_BUILDER.custom
+phase: 2
+sort: 10
+title: 独自様式の書類モデルを作る（必要な場合）
+doc: ai-builder/create-form-processing-model
+minutes: 120
+body:
+1. make.powerapps.com の［AI ハブ］>［AI モデル］で「ドキュメント処理」のカスタム モデルを作る。
+2. 取り出したい項目（取引先名・請求日・金額・明細の表）を定義する。
+3. 同じ様式のサンプルを 5 件以上アップロードし、各項目の位置をタグ付けする。
+4. トレーニング後、精度（信頼度）を確認して発行する。
+check: テスト用の書類で、全項目が正しく読み取れること。
+
+@step AI_BUILDER.flow
+phase: 3
+sort: 10
+title: フローから AI モデルを呼び出す
+doc: ai-builder/flow-invoice-processing
+minutes: 45
+body:
+1. トリガーを「メールの添付ファイル受信」や「SharePoint のフォルダーにファイルが作成されたとき」にしたクラウド フローを作る。
+2. ［AI Builder - 請求書から情報を抽出する］（またはカスタム モデルの［ドキュメントから情報を抽出する］）を追加し、ファイルの内容を渡す。
+3. 抽出結果の各項目を、リストや Dataverse のテーブルに書き込む。
+4. 信頼度が低い項目は「要確認」として人が確認する流れを入れる。
+check: サンプル書類を置くと、項目が自動で登録され、信頼度の低い項目に印が付くこと。
+
+@step AI_BUILDER.review
+phase: 4
+sort: 20
+title: 人の確認を組み合わせて本番運用する
+minutes: 30
+body:
+1. 最初の 1 か月は、AI の読み取り結果と原本を人が全件照合し、誤読の傾向を記録する。
+2. 誤読が多い項目は、モデルの再トレーニング（サンプル追加）や入力規則で補う。
+3. 照合の手間が十分に減ったら、信頼度が低いものだけを確認する運用に切り替える。
+check: 照合記録で、誤読率が目標値を下回っていること。
+
+# =====================================================================
+# Power BI
+# =====================================================================
+
+@step POWER_BI.plan
+phase: 1
+sort: 10
+title: 見たい指標とレポートの利用者を決める
+doc: power-bi/fundamentals/power-bi-overview
+minutes: 40
+body:
+1. 誰が・いつ・何を判断するためにレポートを見るかを決める（例: 部長が月初に部署別の処理件数と滞留を確認）。
+2. 指標（件数・金額・所要日数）と切り口（部署・月・担当者）を一覧にする。
+3. 閲覧者全員が Power BI Pro 等のライセンスを持つか、容量のワークスペースを使えるか確認する。
+check: 指標の定義（計算方法・対象期間）が関係者で一致していること。
+
+@step POWER_BI.desktop
+phase: 2
+sort: 10
+title: Power BI Desktop でデータに接続する
+doc: power-bi/fundamentals/desktop-getting-started
+minutes: 40
+body:
+1. Power BI Desktop（Microsoft Store 版推奨）をインストールし、組織アカウントでサインインする。
+2. ［データを取得］で接続先を選ぶ（SharePoint Online リスト / Dataverse / Excel / SQL Server）。
+3. Power Query エディターで不要な列を削除し、データ型（日付・数値）を整える。
+check: 取り込んだ件数が元データと一致していること。
+
+@step POWER_BI.sharepoint
+phase: 2
+sort: 11
+title: SharePoint リストをデータ元にする
+when: storage=sharepoint
+doc: power-bi/connect-data/desktop-sharepoint-online-list
+minutes: 20
+body:
+1. ［データを取得］>［SharePoint Online リスト］でサイトの URL（リストの URL ではない）を入力する。
+2. 実装の版（2.0 推奨）を選び、対象リストを選択する。
+3. ユーザー列・選択肢列は展開して必要な値（表示名など）だけを残す。
+check: リストの項目数と、Power BI に取り込んだ行数が一致すること。
+
+@step POWER_BI.report
+phase: 2
+sort: 20
+title: レポートを作成する
+doc: power-bi/create-reports/desktop-report-view
+minutes: 90
+body:
+1. 1 ページに載せる図は 5〜7 個までにし、左上に最重要の指標（カード）を置く。
+2. 期間・部署などのスライサーを配置し、全体を絞り込めるようにする。
+3. 計算が必要な指標はメジャー（DAX）で作る（例: 平均所要日数）。
+4. 行レベル セキュリティ（RLS）が必要なら、役割を定義する。
+check: スライサーで絞り込んだとき、すべての図が連動して正しい値になること。
+
+@step POWER_BI.publish
+phase: 3
+sort: 10
+title: ワークスペースに発行して共有する
+doc: power-bi/collaborate-share/service-create-distribute-apps
+minutes: 30
+body:
+1. Power BI サービス（https://app.powerbi.com）で業務用のワークスペースを作り、作成者を「メンバー」以上に設定する。
+2. Power BI Desktop の［発行］でワークスペースに発行する。
+3. 閲覧者には、ワークスペースの「アプリ」を作成して配布する（閲覧者にワークスペースの権限を与えない）。
+check: 閲覧者のアカウントでアプリを開き、レポートが表示されること。
+
+@step POWER_BI.refresh
+phase: 3
+sort: 20
+title: データの自動更新を設定する
+doc: power-bi/connect-data/refresh-scheduled-refresh
+minutes: 20
+body:
+1. ワークスペースでセマンティック モデルの［設定］>［データ ソースの資格情報］を設定する。
+2. ［スケジュールされた更新］をオンにし、更新時刻とタイム ゾーンを設定する（Pro は 1 日 8 回まで）。
+3. 社内のデータ（SQL Server 等）を使う場合は、オンプレミス データ ゲートウェイを割り当てる。
+4. 更新失敗時の通知先を設定する。
+check: 翌日、更新履歴に成功が記録され、レポートの値が最新になっていること。
+
+@step POWER_BI.embed
+phase: 3
+sort: 30
+title: Teams・SharePoint にレポートを埋め込む
+when: notify=teams,both
+doc: power-bi/collaborate-share/service-share-dashboards
+minutes: 15
+body:
+1. Teams のチャネルに［Power BI］タブを追加して、アプリまたはレポートを表示する。
+2. SharePoint のページには Power BI Web パーツでレポートを埋め込む（閲覧者に権限が必要）。
+check: Teams のタブからレポートを開けること。
+
+@step POWER_BI.governance
+phase: 5
+sort: 10
+title: レポートの利用状況と更新を管理する
+doc: power-bi/connect-data/refresh-data
+minutes: 20
+body:
+1. ワークスペースの使用状況メトリックで、閲覧数の少ないレポートを見直す。
+2. データ元の列変更がある場合は、事前にレポートへの影響を確認する。
+3. 指標の定義を変えたときは、レポート内に変更履歴を残す。
+check: 更新失敗の通知が 0 件、または対応済みであること。

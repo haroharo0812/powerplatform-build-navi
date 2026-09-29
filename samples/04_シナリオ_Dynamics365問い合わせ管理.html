@@ -1,0 +1,723 @@
+﻿<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>顧客からの問い合わせ（ケース）管理 構築手順書</title>
+<style>body{margin:0;background:#f4f5f7;color:#1f2328;font-family:"Yu Gothic UI","Meiryo UI","Segoe UI",sans-serif;font-size:14px;line-height:1.7}
+.page{max-width:980px;margin:0 auto;padding:0 20px 40px}
+header{background:#23234a;color:#fff;padding:22px 20px 18px}
+header .inner{max-width:980px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:24px;line-height:1.35}
+header .sub{color:#c9c9e8;font-size:13px}
+.meta{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;border:1px solid #d8dbe0}
+.meta th{width:170px;text-align:left;background:#eef0f4;font-weight:normal;color:#57606a;padding:6px 10px;border-bottom:1px solid #e3e5e8}
+.meta td{padding:6px 10px;border-bottom:1px solid #e3e5e8}
+h2{font-size:19px;margin:30px 0 10px;padding:6px 0 6px 12px;border-left:6px solid #5b5fc7;background:#fff}
+h3{font-size:16px;margin:0}
+.box{background:#fff;border:1px solid #d8dbe0;border-radius:6px;padding:12px 16px;margin:10px 0}
+.notice{margin:6px 0;padding:8px 12px;border-radius:4px;background:#fff8e6;border:1px solid #f0d58a}
+.notice.lv-仕様変更{background:#fdecec;border-color:#f1b0b0}
+.notice.lv-更新{background:#eaf4ff;border-color:#a9cdf5}
+.notice b{margin-right:6px}
+table.list{width:100%;border-collapse:collapse;background:#fff;margin:8px 0;font-size:13px}
+table.list th{background:#eef0f4;text-align:left;padding:6px 8px;border:1px solid #d8dbe0;font-weight:bold}
+table.list td{padding:6px 8px;border:1px solid #d8dbe0;vertical-align:top}
+.lead{color:#444;margin:4px 0 10px}
+.license{background:#f3f1ff;border:1px solid #cfcaf5;border-radius:4px;padding:6px 10px;margin:6px 0 12px;font-size:13px}
+.premium{display:inline-block;background:#7a3fb2;color:#fff;border-radius:3px;padding:0 6px;font-size:11px;margin-left:6px;vertical-align:middle}
+.step{background:#fff;border:1px solid #d8dbe0;border-radius:6px;margin:12px 0;padding:0 0 10px}
+.step .head{padding:10px 14px;border-bottom:1px solid #eceef1;background:#fafbfc;border-radius:6px 6px 0 0}
+.num{display:inline-block;min-width:44px;text-align:center;background:#5b5fc7;color:#fff;border-radius:4px;padding:1px 6px;margin-right:8px;font-weight:bold}
+.tags{margin-top:4px;font-size:12px;color:#57606a}
+.tag{display:inline-block;border:1px solid #d0d4da;border-radius:10px;padding:0 8px;margin-right:4px;background:#fff}
+.tag.sc{border-color:#e3a33a;color:#8a5a00;background:#fff6e5}
+.step .content{padding:4px 16px 0}
+.step ol{margin:8px 0 8px 1.4em;padding:0}
+.step ol li{margin:3px 0}
+.step ul.sub{margin:2px 0 4px 1.2em;padding:0;color:#333}
+.check{margin:8px 16px 0;padding:6px 10px;background:#eefaf1;border-left:4px solid #2e9e57;font-size:13px}
+.doc{margin:8px 16px 0;padding:6px 10px;background:#f6f8fa;border:1px solid #e1e4e8;border-radius:4px;font-size:13px}
+.doc .st{font-size:12px;margin-left:6px;color:#57606a}
+.doc .st.bad{color:#b42318;font-weight:bold}
+.doc .st.ok{color:#2e7d32}
+.excerpt{margin:6px 0 0;color:#444;font-size:12px}
+.excerpt ol{margin:2px 0 0 1.6em}
+.toc a{color:#23234a}
+a{color:#0a58ca}
+footer{margin-top:30px;color:#6e7781;font-size:12px}
+@media print{header{background:#fff;color:#000}.step{page-break-inside:avoid}}</style></head><body>
+<header><div class="inner">
+<h1>顧客からの問い合わせ（ケース）管理 構築手順書</h1>
+<div class="sub">Power Platform 構築手順ナビ ／ 7 章 44 手順 ／ 作業時間の目安 約 26.5 時間</div>
+</div></header><div class="page">
+<table class="meta">
+<tr><th>作成日時</th><td>2026-09-23 05:17</td></tr>
+<tr><th>選び方</th><td>シナリオから選択（顧客からの問い合わせ（ケース）管理）</td></tr>
+<tr><th>最新仕様データ</th><td>2026-09-23 04:33 取得分（取込 #5）と照合</td></tr>
+<tr><th>参照した公式ページ</th><td>38 ページ（うち目次で見つからない 0 件）</td></tr>
+</table>
+<h2>シナリオの概要</h2><div class="box">
+<p>メール・電話で受けた顧客の問い合わせを Dynamics 365 Customer Service のケースで管理し、キュー振り分け・SLA・ナレッジで対応品質をそろえます。</p>
+<p><b>期待できる効果：</b>対応漏れ・たらい回しを防ぎ、対応状況と期限を管理者が常に把握できます。</p>
+</div>
+<h2>構成と前提</h2>
+<table class="list"><tr><th style="width:30%">機能群</th><th style="width:25%">含めた理由</th><th>ライセンス</th></tr>
+<tr><td>共通基盤（ライセンス・環境・ガバナンス）</td><td>すべての構成に共通</td><td>Power Apps / Power Automate を Microsoft 365 のライセンスで使える範囲は「標準コネクタ」のみです。Dataverse・プレミアム コネクタ・オンプレミス接続・カスタム コネクタには Premium ライセンスが必要です。</td></tr>
+<tr><td>Dataverse（業務データ基盤）<span class="premium">Premium</span></td><td>希望「業務データの保存先: Dataverse（本格的な業務データ基盤）」により追加</td><td>Dataverse を使うアプリ・フローの利用者には Premium ライセンス（Power Apps Premium など）が必要です。容量（データベース/ファイル/ログ）はテナント単位で購入量に応じて割り当てられます。</td></tr>
+<tr><td>Power Automate クラウド フロー（自動化・承認）</td><td>シナリオ「顧客からの問い合わせ（ケース）管理」で使用</td><td>標準コネクタのみなら Microsoft 365 のライセンスで利用できます。プレミアム コネクタ・オンプレミス ゲートウェイ・Dataverse を使うフローは Power Automate Premium などが必要です。</td></tr>
+<tr><td>Power BI（集計・可視化レポート）</td><td>シナリオ「顧客からの問い合わせ（ケース）管理」で使用</td><td>レポートを作って共有するには作成者・閲覧者ともに Power BI Pro（または Premium Per User）が必要です。Fabric 容量（F64 以上）のワークスペースなら閲覧者は無料ライセンスで閲覧できます。</td></tr>
+<tr><td>Dynamics 365 Customer Service（問い合わせ管理）<span class="premium">Premium</span></td><td>シナリオ「顧客からの問い合わせ（ケース）管理」で使用</td><td>Dynamics 365 Customer Service（Professional / Enterprise）の利用者ライセンスが必要です。チャット・音声チャネルは Contact Center の追加ライセンスが要ります。</td></tr>
+</table>
+<table class="list"><tr><th style="width:30%">希望</th><th>選んだ内容</th></tr>
+<tr><td>業務データの保存先</td><td>Dataverse（本格的な業務データ基盤）［Premium］<span class="tag sc" style="margin-left:6px">シナリオの初期値</span></td></tr>
+<tr><td>利用者の範囲</td><td>社内の従業員のみ</td></tr>
+<tr><td>主な利用端末</td><td>PC のブラウザ／Teams</td></tr>
+<tr><td>環境の分け方</td><td>業務専用の環境を 1 つ作る</td></tr>
+<tr><td>ライセンスの前提</td><td>Premium ライセンスを用意できる<span class="tag sc" style="margin-left:6px">シナリオの初期値</span></td></tr>
+<tr><td>通知・承認の受け取り方</td><td>メール（Outlook）<span class="tag sc" style="margin-left:6px">シナリオの初期値</span></td></tr>
+<tr><td>利用規模</td><td>中規模（50〜300 名・数万件）<span class="tag sc" style="margin-left:6px">シナリオの初期値</span></td></tr>
+<tr><td>AI（Copilot）の活用</td><td>使わない（通常の手作業で構築）</td></tr>
+<tr><td>社内（オンプレミス）システムとの接続</td><td>不要（クラウドのデータだけ使う）</td></tr>
+</table>
+<h2>目次</h2><div class="box toc"><ol style="margin:0 0 0 1.4em;padding:0">
+<li><a href="#ch1">第1章 事前準備</a>（10 手順・約 5.4 時間）</li>
+<li><a href="#ch2">第2章 Dataverse（業務データ基盤） の構築</a>（6 手順・約 3.9 時間）</li>
+<li><a href="#ch3">第3章 Power Automate クラウド フロー（自動化・承認） の構築</a>（9 手順・約 3.9 時間）</li>
+<li><a href="#ch4">第4章 Power BI（集計・可視化レポート） の構築</a>（5 手順・約 4 時間）</li>
+<li><a href="#ch5">第5章 Dynamics 365 Customer Service（問い合わせ管理） の構築</a>（5 手順・約 3.5 時間）</li>
+<li><a href="#ch6">第6章 テストと展開</a>（4 手順・約 3.8 時間）</li>
+<li><a href="#ch7">第7章 運用と保守</a>（5 手順・約 2 時間）</li>
+<li style="list-style:none"><a href="#appendix">付録 最新仕様トピック・学習リソース・参照した公式ドキュメント</a></li>
+</ol></div>
+<h2 id="ch1">第1章 事前準備</h2>
+<p class="lead">ライセンス・環境・データ ポリシーなど、作り始める前に済ませておく作業です。情報システム部門（管理者）の作業を含みます。</p>
+<div class="step" id="s1-1"><div class="head"><h3><span class="num">1-1</span>目的・対象業務・成功条件を 1 枚にまとめる</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 1 時間</span></div></div><div class="content">
+<ol>
+<li>対象業務の「今のやり方」を書き出す（誰が・何を見て・何に入力し・誰に回すか）。</li>
+<li>自動化・アプリ化したい範囲と、今回はやらない範囲を分ける。</li>
+<li>成功条件を数値で決める（例: 申請から承認までの日数、転記作業の時間、入力ミスの件数）。</li>
+<li>利用者・作成者・管理者（情報システム部門）の役割分担を決める。</li>
+<li>以降の手順で選んだ希望（保存先・利用者・端末・環境・ライセンス）をこの紙に転記しておく。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>関係者が同じ 1 枚を見て「何を作るか・作らないか」を説明できること。</div>
+</div>
+<div class="step" id="s1-2"><div class="head"><h3><span class="num">1-2</span>必要なライセンスを確認する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>Microsoft 365 管理センター（https://admin.microsoft.com）の［課金情報］&gt;［お使いの製品］で、保有しているライセンスを確認する。</li>
+<li>この手順書の各章にある「ライセンス」欄と照らし合わせ、Premium が必要な部分を洗い出す。</li>
+<li>Premium が必要な場合は、作成者だけでなく「利用者全員」に割り当てが要るかを確認する（アプリ単位課金・従量課金の選択肢も含めて比較）。</li>
+<li>試用版で検証する場合は、試用期限と本番移行時の購入時期を計画に入れる。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>利用者・作成者ごとに、どのライセンスで何ができるかを一覧にできていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/pricing-billing-skus" target="_blank" rel="noopener">Microsoft Power Platform のライセンスの概要</a>（最終更新 2026-08-25）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s1-3"><div class="head"><h3><span class="num">1-3</span>Premium ライセンスを割り当てる</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>Microsoft 365 管理センターの［ユーザー］&gt;［アクティブなユーザー］で対象者を選び、［ライセンスとアプリ］で Premium ライセンスを割り当てる。</li>
+<li>人数が多い場合は、Entra ID のセキュリティ グループにライセンスを割り当てる（グループベースのライセンス）。</li>
+<li>割り当て後、対象者が make.powerapps.com / make.powerautomate.com にサインインして Premium 機能が使えることを確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>利用者の一部でサインインし、プレミアム コネクタや Dataverse が「アップグレードが必要」と表示されないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/signup-question-and-answer" target="_blank" rel="noopener">組織内の Power Apps ライセンスの管理</a>（最終更新 2024-04-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（ユーザーから Power Apps ライセンスを削除する手順）：<ol><li>Microsoft 365 管理ポータル に移動します。</li><li>左側のナビゲーション バーでユーザーを選択し、アクティブ ユーザーを選択します。</li><li>ライセンスを削除したいユーザーを検索して、名前を選択します。</li><li>ユーザーの詳細ウィンドウで、ライセンスとアプリ セクションを選択します。</li><li>Power Apps ライセンスを検索し、ボックスのチェックを外してから、変更の保存 を選択します。</li><li>Microsoft 365 管理ポータル に移動します。</li><li>左側のナビゲーション バーでユーザーを選択し、アクティブ ユーザーを選択します。</li><li>アクセス権を削除したいユーザーを検索して、名前を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s1-4"><div class="head"><h3><span class="num">1-4</span>業務用の環境を作成する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>Power Platform 管理センター（https://admin.powerplatform.microsoft.com）を開き、［管理］&gt;［環境］&gt;［新規］を選ぶ。</li>
+<li>名前（例: 総務-業務アプリ-本番）、リージョン（日本）、種類（運用 / サンドボックス）を指定する。</li>
+<li>Dataverse を使う場合は［Dataverse データ ストアを追加する］をオンにし、言語「日本語」・通貨「JPY」を選ぶ。</li>
+<li>セキュリティ グループを指定して、環境にアクセスできる人を限定する。</li>
+<li>作成完了後、環境の［設定］で監査ログの有効化とバックアップの保持期間を確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>管理センターの環境一覧に「準備完了」と表示され、作成者がその環境を選んでアプリを作れること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/create-environment" target="_blank" rel="noopener">Power Platform 管理センターで環境を作成および管理する</a>（最終更新 2026-05-06）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（誰が環境を作成できますか?）：<ol><li>ユーザーに、環境の作成を許可するライセンスがある。 Power Platform 管理者や Dynamics 365 管理者などのサービス管理者は、試用 (標準) 環境を除き、この要件は免除されます。#2.c をご参照ください。</li><li>テナント、または電子メール試用版を使用する ユーザー は、以下を備えている必要があります。</li><li>テナント ポリシーで、環境の作成が許可されている必要があります。 詳細については、Power Platform 管理センターでの環境の作成と管理を行うユーザーの制御を参照してください。</li><li>Dynamics 365 または Power Platform 管理者として Power Platform 管理センターにサインインします。</li><li>ナビゲーション ウィンドウで 管理 を選択し、管理 ペインで 環境 を選択します。</li><li>環境 ページで、コマンド バーの 新規 オプションを選択します。</li><li>次の情報を入力します :</li><li>[次へ] を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s1-5"><div class="head"><h3><span class="num">1-5</span>データ ポリシー（DLP）で使えるコネクタを確認・設定する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>管理センターの［セキュリティ］&gt;［データとプライバシー］&gt;［データ ポリシー］を開く。</li>
+<li>対象環境に適用されているポリシーを確認し、使うコネクタが「ビジネス」グループにそろっているか確かめる（ビジネスと非ビジネスのコネクタは同じアプリ・フローで同時に使えない）。</li>
+<li>新しいポリシーを作る場合は、範囲（全環境 / 選んだ環境 / 除外する環境）を決め、SharePoint・Office 365 Outlook・Teams・承認など必要なものを「ビジネス」に移す。</li>
+<li>外部へのデータ持ち出しにつながる個人用サービス（個人の Dropbox 等）は「ブロック」にする。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>作成者がフローを保存したときに「データ ポリシーに違反」のエラーが出ないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/wp-data-loss-prevention" target="_blank" rel="noopener">データ ポリシー</a>（最終更新 2026-04-07）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（ポリシー変更のプロセス）：<ol><li>顧客管理レベルでデータ ポリシー構成を保存します。</li><li>顧客テナント内の各環境に設定を段階的に適用します。</li><li>各環境のリソース (アプリ、フロー、チャットボットなど) は、更新されたポリシー構成を定期的にチェックします。</li><li>構成の変更が検出されたら、各アプリ、フロー、チャットボットを評価して、ポリシーに違反しているかどうかを確認します。</li><li>違反が発生した場合は、アプリ、フロー、またはチャットボットを 中断 状態または 検疫 状態にして、操作できないようにします。</li><li>接続をスキャンします。 ポリシーによってコネクタ全体がブロックされる場合は、接続を 無効 な状態に設定して動作できないようにします。</li><li>実行中で、ブロックされている非アクティブな接続、アクション、トリガー、または MCP サーバーを使用しようとしているリソースは、実行時に失敗します。</li></ol></div></div>
+</div>
+<div class="step" id="s1-6"><div class="head"><h3><span class="num">1-6</span>命名規則と作成物の管理台帳を決める</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>アプリ・フロー・リスト/テーブル・接続の名前の付け方を決める（例: [部門]-[業務]-[種類] → 総務-備品貸出-申請アプリ）。</li>
+<li>作成者・所有者・問い合わせ先・利用開始日を記録する台帳（SharePoint リストでよい）を用意する。</li>
+<li>作成者が異動・退職したときの所有者変更の手順を決めておく（共同所有者を必ず 1 人以上付ける）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>最初に作る作成物の名前が規則どおりで、台帳に 1 行登録されていること。</div>
+</div>
+<div class="step" id="s1-7"><div class="head"><h3><span class="num">1-7</span>Dataverse を使う前提を確認する</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">事前準備</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>利用する環境で Dataverse が有効になっていることを確認する（環境の詳細に「Dataverse」の URL が表示される）。</li>
+<li>Dataverse の容量（データベース・ファイル・ログ）の残りを管理センターの［リソース］&gt;［容量］で確認する。</li>
+<li>利用者全員に Dataverse を使えるライセンス（Power Apps Premium 等）があることを確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>make.powerapps.com の左ナビ［テーブル］で標準テーブル（取引先企業など）が表示されること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/data-platform-intro" target="_blank" rel="noopener">Microsoft Dataverseとは</a>（最終更新 2026-03-31）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s1-8"><div class="head"><h3><span class="num">1-8</span>自動化する流れ（トリガーと処理）を書き出す</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>「何が起きたら（トリガー）」「何をするか（アクション）」を箇条書きにする（例: リストに申請が登録されたら → 上長に承認依頼 → 結果をリストに書き戻す → 申請者に通知）。</li>
+<li>フローの種類を決める: 自動化したクラウド フロー（イベントで起動）/ インスタント（ボタン・アプリから起動）/ スケジュール（定期実行）。</li>
+<li>使うコネクタが標準かプレミアムかを確認する（コネクタ名の横に「プレミアム」表示がある）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>トリガー・分岐条件・通知先を 1 枚の図で説明できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/overview-cloud" target="_blank" rel="noopener">クラウド フローの概要</a>（最終更新 2026-07-24）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s1-9"><div class="head"><h3><span class="num">1-9</span>見たい指標とレポートの利用者を決める</h3>
+<div class="tags"><span class="tag">Power BI（集計・可視化レポート）</span><span class="tag">事前準備</span><span class="tag">目安 40 分</span></div></div><div class="content">
+<ol>
+<li>誰が・いつ・何を判断するためにレポートを見るかを決める（例: 部長が月初に部署別の処理件数と滞留を確認）。</li>
+<li>指標（件数・金額・所要日数）と切り口（部署・月・担当者）を一覧にする。</li>
+<li>閲覧者全員が Power BI Pro 等のライセンスを持つか、容量のワークスペースを使えるか確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>指標の定義（計算方法・対象期間）が関係者で一致していること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-bi/fundamentals/power-bi-overview" target="_blank" rel="noopener">Power BI とは?</a>（最終更新 2026-03-23）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（Power BI のステップ バイ ステップ）：<ol><li>作業の開始: ワークスペースをサインアップして設定します。 Power BI Desktop をダウンロードするか、ブラウザーで Power BI サービスを使用します。</li><li>データの接続と準備: Excel、SQL、クラウド サービスなどのソースに接続します。 データをクリーンアップして整形します。</li><li>データのモデル化と結合: リレーションシップを作成し、計算を追加し、ソースを結合して完全なビューを作成します。</li><li>レポートとダッシュボードを作成する: ドラッグ アンド ドロップ ツールを使用して対話型ビジュアルを作成します。</li><li>探索と分析: フィルター処理、並べ替え、ドリルダウンして洞察を得る。 組み込みの分析を使用します。</li><li>共有と共同作業: Power BI サービスに発行し、チームと共有し、リアルタイムで共同作業を行います。</li><li>管理とセキュリティ保護: アクセスの管理、セキュリティ ロールの設定、使用状況の監視。</li></ol></div></div>
+</div>
+<div class="step" id="s1-10"><div class="head"><h3><span class="num">1-10</span>問い合わせ受付の窓口と分類を決める</h3>
+<div class="tags"><span class="tag">Dynamics 365 Customer Service（問い合わせ管理）</span><span class="tag">事前準備</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>受付チャネル（メール・電話・Web フォーム）と、それぞれの受付担当を決める。</li>
+<li>問い合わせの分類（製品・種類・優先度）と、ケースの状態（新規・対応中・保留・解決）を決める。</li>
+<li>対応期限（SLA）の基準（例: 優先度「高」は 4 時間以内に初回回答）を決める。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>分類・状態・SLA の一覧表ができていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/overview-cases" target="_blank" rel="noopener">サポート案件管理の概要</a>（最終更新 2026-05-08）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<h2 id="ch2">第2章 Dataverse（業務データ基盤） の構築<span class="premium">Premium</span></h2>
+<p class="lead">Power Platform 標準の業務データベース。テーブル・リレーション・ビジネスルール・行レベルのセキュリティ ロールを備え、モデル駆動型アプリ・Power Pages・Dynamics 365 の土台になります。</p>
+<div class="license"><b>ライセンス：</b>Dataverse を使うアプリ・フローの利用者には Premium ライセンス（Power Apps Premium など）が必要です。容量（データベース/ファイル/ログ）はテナント単位で購入量に応じて割り当てられます。</div>
+<div class="step" id="s2-1"><div class="head"><h3><span class="num">2-1</span>テーブルを作成する</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">構築</span><span class="tag">目安 40 分</span></div></div><div class="content">
+<ol>
+<li>make.powerapps.com で対象環境を選び、左ナビの［テーブル］&gt;［新しいテーブル］&gt;［新しいテーブルを作成する］を選ぶ（ALM を採用する場合はソリューション内で作成）。</li>
+<li>表示名（日本語）と複数形の名前、主列（一覧に表示される名前の列）を決める。</li>
+<li>［詳細オプション］で、所有権（ユーザーまたはチーム / 組織）を選ぶ。行単位で見える人を制御したいなら「ユーザーまたはチーム」にする。</li>
+<li>保存後、テーブルが作成されるまで待つ。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>テーブル一覧に作成したテーブルが表示され、データの編集画面で 1 行追加できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/create-edit-entities-portal" target="_blank" rel="noopener">Power Apps を使用してテーブルを作成および編集する</a>（最終更新 2026-01-09）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（新しいテーブルを作成する）：<ol><li>コマンド バー:</li><li>データ ワークスペース キャンバス。 データ ワークスペース キャンバスで、テーブルをデータ ワークスペースの周囲にドラッグして再配置し、[...をクリックしてテーブル アクション メニューを呼び出し、データの図を表示します。</li><li>データ ワークスペースアクション:</li><li>テーブル アクション メニュー:</li><li>テーブル名エディター。 このエリアでは、行の新規作成、編集、削除、列の新規作成、テーブルの所有タイプの変更、テーブルのプロパティの編集を行います。</li><li>列をさらに表示したり、少なく表示したりします。 テーブル カードに表示する列を選択したりクリアしたりできます。 また、現在デザイナーにある別のテーブルに接続する参照列の関係を表示または非表示にします。</li><li>新しい関係ハンドルを追加します。 ハンドルをドラッグし、別のテーブルに向けることで新しいリレーションシップを作成します。 一部のリレーションシップのタイプは現在サポートされていません。 詳細情報: データ ワークスペースの使用に関する制限事項</li><li>テーブルを作成するオプションを選択 ページで、 Copilot で開始を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s2-2"><div class="head"><h3><span class="num">2-2</span>列を追加し、選択肢・必須を設定する</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">構築</span><span class="tag">目安 1 時間</span></div></div><div class="content">
+<ol>
+<li>テーブルの［列］&gt;［新しい列］で、設計した列を追加する（テキスト / 数値 / 通貨 / 日付 / 選択肢 / はい・いいえ / 参照 / ファイル など）。</li>
+<li>状態のように値が決まっている列は「選択肢」にし、複数のテーブルで使う値はグローバル選択肢にする。</li>
+<li>必須にする列は［必須］を「業務上必須」にする。</li>
+<li>自動採番が必要な申請番号などは「オートナンバー」列にする（例: REQ-{SEQNUM:6}）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>テーブルのデータ画面で、必須列を空にして保存しようとするとエラーになること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/types-of-fields" target="_blank" rel="noopener">列の種類</a>（最終更新 2026-09-14）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（画像列を作成してフォームに追加する）：<ol><li>https://make.powerapps.com に移動して、ソリューション を選択して、次に、画像列を追加するテーブル フォームを含むアンマネージド ソリューションを開きます。</li><li>テーブルを開いてから 列 領域を選択します。</li><li>コマンド バーで、列の追加 を選択します。</li><li>次のプロパティに値を入力または選択して、完了 を選択します。</li><li>テーブルの保存を選択します。</li><li>フォーム タブを選択して、テーブル メイン フォームなどの編集のためのフォームを開きます。</li><li>画像列をフォーム キャンバスに追加します。</li><li>フォーム エディター コマンド バーで、保存 を選択して、公開 を選択してユーザーに対して画像列を利用可能にします。</li></ol></div></div>
+</div>
+<div class="step" id="s2-3"><div class="head"><h3><span class="num">2-3</span>テーブル同士のリレーションシップを作る</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">構築</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>親子関係（例: 申請 1 件に明細が複数）がある場合、子テーブルに「参照（Lookup）」列を追加して親テーブルを指定する。</li>
+<li>親を削除したときの動作（子も削除 / 削除を禁止 / 参照を外す）をリレーションシップの詳細設定で決める。</li>
+<li>マスタ（部署・品目など）は別テーブルにして参照列でつなぎ、表記ゆれを防ぐ。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>子テーブルのフォームで、参照列から親レコードを検索して選べること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/create-edit-1n-relationships-portal" target="_blank" rel="noopener">Power Apps を使用して一対多または多対一のテーブル リレーションシップを作成および編集する</a>（最終更新 2026-09-14）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（テーブルのリレーションシップを表示する）：<ol><li>Power Apps にサインインし、目的の環境を開きます。</li><li>左側のナビゲーション ウィンドウで [ ソリューション ] を選択し、目的のソリューションを開きます。</li><li>[テーブル] を選択し、表示するリレーションシップを持つテーブルを開きます。 項目がサイド パネル ウィンドウに表示されない場合は、…さらに表示 を選択して、目的の項目を選択します。</li><li>[ リレーションシップ ] 領域を選択すると、テーブルに対して構成されているすべてのリレーションシップが表示されます。</li></ol></div></div>
+</div>
+<div class="step" id="s2-4"><div class="head"><h3><span class="num">2-4</span>入力ルール（ビジネス ルール）を設定する</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>テーブルの［ビジネス ルール］&gt;［新規］を開き、条件（例: 金額 &gt; 100,000）と動作（承認区分を「部長」に設定、項目を必須にする 等）を組み立てる。</li>
+<li>範囲を「エンティティ」にすると、アプリの種類に関係なくサーバー側で適用される。</li>
+<li>保存して［アクティブ化］する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>条件に当てはまるデータを入力したとき、設定した値・必須が自動で反映されること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/data-platform-create-business-rule" target="_blank" rel="noopener">テーブルに対するビジネスルールを作成する</a>（最終更新 2026-07-06）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（ビジネス ルールの作成）：<ol><li>左側のナビゲーション ウィンドウで Power Apps にサインインし、テーブルを選択します。 項目がサイド パネル ウィンドウに表示されない場合は、…さらに表示 を選択して、目的の項目を選択します。</li><li>ビジネス ルールを作成するテーブルを開き (たとえば、 取引先企業 テーブルを開く)、 ビジネス ルールを選択します。</li><li>ビジネス ルールの追加 を選択します。</li><li>必要に応じて、ウィンドウの左上コーナーの説明ボックスに説明を追加します。</li><li>次に従ってスコープを設定します:</li><li>条件を追加します。 業務ルールにそのほかの条件を追加するには:</li><li>アクションを追加します。 アクションを追加するには:</li><li>ビジネス レコメンデーションを追加する (モデル駆動型のみ)。 ビジネス レコメンデーションを追加するには:</li></ol></div></div>
+</div>
+<div class="step" id="s2-5"><div class="head"><h3><span class="num">2-5</span>セキュリティ ロールで見える範囲を設定する</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">設定・連携</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>管理センターで環境を選び、［設定］&gt;［ユーザー + アクセス許可］&gt;［セキュリティ ロール］を開く。</li>
+<li>「Basic User」をコピーして業務用ロール（例: 備品_利用者、備品_管理者）を作る。</li>
+<li>作成したテーブルの権限（作成・読み取り・書き込み・削除・追加・追加先）の範囲を、ユーザー / 部署 / 組織から選ぶ。</li>
+<li>利用者のセキュリティ グループを Dataverse の「グループ チーム」として登録し、チームにロールを割り当てる。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>利用者ロールのアカウントで、他部署のデータが見えない（または見えてよい）ことを確認できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/database-security" target="_blank" rel="noopener">Dataverse のロールに基づくセキュリティ ロール</a>（最終更新 2026-09-10）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s2-6"><div class="head"><h3><span class="num">2-6</span>既存データ（Excel）を取り込む</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>取り込む Excel の見出しを、テーブルの列名に合わせて整える（日付・数値の書式をそろえる）。</li>
+<li>テーブルの［インポート］&gt;［Excel または .CSV からデータをインポート］を選び、ファイルを指定する。</li>
+<li>列の対応付け（マッピング）を確認してインポートを実行する。</li>
+<li>件数が多い・定期的に取り込む場合は、データフロー（Power Query）の利用を検討する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>インポート後の件数が元データと一致し、選択肢・参照列が正しく設定されていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/data-platform-import-export" target="_blank" rel="noopener">Excel からデータをインポートして CSV にエクスポートする</a>（最終更新 2026-01-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（オプション 1: ファイル テンプレートを作成し、変更して、インポート）：<ol><li>テーブル データをエクスポートします。</li><li>データをインポートする前に、データが一意になるように計画を定義します。 主キーまたは代替キーのいずれかを使用します。 詳細情報: Excel または CSV からテーブルにデータをインポートするときに一意性を確保する</li><li>powerapps.com で、左側のナビゲーション ウィンドウのテーブルを選択します。 項目がサイド パネル ウィンドウに表示されない場合は、…さらに表示 を選択して、目的の項目を選択します。</li><li>インポート&gt;Excel からデータをインポートするを選択します。</li><li>データを取り込むテーブルを選択し、次へを選択します。</li><li>データのインポートページで、アップロードを選択し、ファイルを選択します。 プロンプトに従ってファイルをアップロードします。</li><li>ファイルのアップロードが完了し、マッピングが成功したことを示すマッピングのステータス が表示されたら、右上のインポートを選択します。 Excel でマッピング エラーのトラブルシューティングを行うに移動してマッピング エラーを修正します。 インポートが正常に終了すると、挿入と更新の合計数が表示されます。</li><li>データをインポートしたいテーブルに移動し、コマンド バーで インポート&gt;Excel からのインポート (プレビュー) を選択します。</li></ol></div></div>
+</div>
+<h2 id="ch3">第3章 Power Automate クラウド フロー（自動化・承認） の構築</h2>
+<p class="lead">「リストに登録されたら承認依頼」「毎朝集計してメール」など、クラウド上のサービス同士をつなぐ自動化。承認（Approvals）・Teams 通知・スケジュール実行が中心です。</p>
+<div class="license"><b>ライセンス：</b>標準コネクタのみなら Microsoft 365 のライセンスで利用できます。プレミアム コネクタ・オンプレミス ゲートウェイ・Dataverse を使うフローは Power Automate Premium などが必要です。</div>
+<div class="step" id="s3-1"><div class="head"><h3><span class="num">3-1</span>クラウド フローを作成する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>make.powerautomate.com で対象環境を選び、［作成］&gt;［自動化したクラウド フロー］（または［スケジュール済み］［インスタント］）を選ぶ（ALM を採用する場合はソリューション内で作成）。</li>
+<li>フロー名を命名規則に合わせて付け、トリガーを選ぶ。</li>
+<li>デザイナーで［+］からアクションを追加し、前のステップの値は「動的なコンテンツ」から選ぶ。</li>
+<li>［保存］してフロー チェッカーでエラー・警告が無いことを確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>フロー チェッカーにエラーが無く、［テスト］&gt;［手動］で 1 回成功すること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/create-cloud-flow-without-copilot" target="_blank" rel="noopener">Copilot を使用せずに最初のクラウド フローを作成する</a>（最終更新 2025-07-18）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（Copilot を使用せずにクラウド フローを作成する）：<ol><li>Power Automate にサインインします。</li><li>左側のナビゲーション メニューで、作成 を選択します。</li><li>空白から開始 で、スケジュール済みクラウド フロー を選択します。</li><li>フロー名フィールドにフローの名前を入力します。 このチュートリアルで使用している名称は ニュースレター です。</li><li>開始 フィールドで、カレンダー アイコンを選択し、25/6/1 の 12:00 AM を選択します。</li><li>繰り返す間隔 フィールドに 1 と入力し、ドロップダウン メニューから 月 を選択します。</li><li>作成 を選択します。</li><li>クラウド フローで新しいアクションの場所を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-2"><div class="head"><h3><span class="num">3-2</span>Dataverse の行の追加・変更で起動する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>トリガーに「Microsoft Dataverse - 行が追加、変更、または削除された場合」を選ぶ。</li>
+<li>変更の種類・テーブル名・スコープ（組織 / 部署 / ユーザー）を指定する。</li>
+<li>［列の選択］で監視する列を絞り、［行のフィルター］で対象行を限定する（不要な起動を防ぐ）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>対象の行を追加・更新したときだけフローが起動すること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/triggers-introduction" target="_blank" rel="noopener">トリガー</a>（最終更新 2026-01-16）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s3-3"><div class="head"><h3><span class="num">3-3</span>定期実行（スケジュール）を設定する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 15 分</span></div></div><div class="content">
+<ol>
+<li>集計・リマインドなど定期的な処理は「スケジュール済みクラウド フロー」で作る。</li>
+<li>開始日時・繰り返し間隔・タイム ゾーン（(UTC+09:00) 大阪、札幌、東京）を設定する。</li>
+<li>休日を除く場合は、条件で曜日を判定する（dayOfWeek 関数）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>実行履歴に、設定した時刻（日本時間）で実行が記録されること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/run-scheduled-tasks" target="_blank" rel="noopener">スケジュールに従ってクラウド フローを実行する</a>（最終更新 2026-01-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（スケジュール済みクラウド フローを作成する）：<ol><li>Power Automate にサインインします。</li><li>左側のナビゲーション ペインで、ホーム が選択されていることを確認します。</li><li>Copilot で自動化を作成する フィールドで、次のプロンプトを入力します:</li><li>生成を選択します。</li><li>Copilot は、プロンプトに基づいてフローを生成します。 生成されたフローを確認し、必要な調整を行うことができます。 提案されたフローに問題がなければ、保持して続行する を選択します。</li><li>接続されているアプリやサービスを確認する。 緑のチェックマークは、接続できる状態を示します。</li><li>フローの作成を選択します。</li><li>デザイナーで Copilot を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-4"><div class="head"><h3><span class="num">3-4</span>条件分岐を組み立てる</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>［条件］アクションを追加し、比較する値（金額・区分など）と演算子・比較値を指定する。</li>
+<li>3 つ以上に分かれる場合は［スイッチ］を使う。</li>
+<li>複雑な計算は「式」（例: add、formatDateTime、if）で書き、変数に入れてから使う。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>分岐の各経路を通るテスト データで、それぞれ期待どおりの処理になること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/add-condition" target="_blank" rel="noopener">クラウド フローに条件を追加する</a>（最終更新 2022-05-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（条件の追加）：<ol><li>Power Automate にサインインします。</li><li>左ペインで 自分のフロー を選択します。</li><li>フローのリストで、円にチェック マークを付けてから、その他のコマンド (3つのドット) を選択して、編集するフローを選択します。</li><li>編集 を選択します。</li><li>最後のアクションの下にある 新規ステップ&gt;条件 を選択します。</li><li>条件 カードで、左側ボックスの空の領域を選択します。</li><li>リツイート数 を選択してボックスに追加します。</li><li>条件 カードの中央にあるボックスで、次の値以上 を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-5"><div class="head"><h3><span class="num">3-5</span>承認を組み込む</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>［承認を開始して待機］アクションを追加し、承認の種類を選ぶ（最初に応答した人で決定 / 全員の承認が必要 / カスタム応答）。</li>
+<li>担当者（承認者）は、固定のメールアドレスではなく、Office 365 ユーザーの「上司の取得」やリストの承認者列から動的に設定する。</li>
+<li>タイトル・詳細（Markdown 可）・リンク（アプリやリストの項目 URL）を入れて、承認者が判断しやすくする。</li>
+<li>結果（Approve / Reject）で条件分岐し、リストの状態・承認者コメントを書き戻す。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>承認・却下の両方で、状態が正しく更新され、申請者に結果が届くこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/modern-approvals" target="_blank" rel="noopener">Power Automate での承認ワークフローを作成し、テストします</a>（最終更新 2026-08-19）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（承認フローの作成）：<ol><li>誰かが SharePoint Online リストで休暇申請を作成したときに開始されます。</li><li>休暇申請を承認センターに追加し、それを承認者に電子メールで送信します。</li><li>休暇を申請したユーザーに、承認者の決定内容を含む電子メールを送信します。</li><li>SharePoint Online リストを事前承認者の決定とコメントによって更新します。</li><li>Power Automate にサインインします。</li><li>左側のナビゲーション ウィンドウで、マイ フローを選択します。</li><li>コマンド バーで、新しいフロー&gt;自動化したクラウド フローを選択します。</li><li>フローに名前を付けます。</li></ol></div></div>
+</div>
+<div class="step" id="s3-6"><div class="head"><h3><span class="num">3-6</span>多段階（順番）承認にする</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>1 段目の承認結果が「承認」の場合だけ、2 段目の［承認を開始して待機］を実行するように条件の中に入れる。</li>
+<li>金額などの条件で段数を変える場合は、スイッチや条件で承認者の組み合わせを切り替える。</li>
+<li>各段の結果・日時・コメントをリストに書き戻す列を用意する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>1 段目で却下したときに 2 段目の依頼が送られないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/sequential-modern-approvals" target="_blank" rel="noopener">Power Automate を使用してシーケンシャル承認を管理する</a>（最終更新 2025-12-04）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（フローの詳細なステップ）：<ol><li>従業員が SharePoint Online リスト で休暇申請を作成したときに開始されます。</li><li>休暇申請を承認センターに追加した後、申請を事前承認者に電子メールで送信します。</li><li>事前承認の決定を従業員に電子メールで送信します。</li><li>SharePoint Online リストを事前承認者の決定とコメントによって更新します。 注: 申請が事前承認された場合に、フローは以下のステップに進みます:</li><li>最終承認者に申請を送信します。</li><li>最終決定を従業員に電子メールで送信します。</li><li>SharePoint リストを最終決定によって更新します。</li><li>Power Automate にサインインします。</li></ol></div></div>
+</div>
+<div class="step" id="s3-7"><div class="head"><h3><span class="num">3-7</span>メールで通知する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 15 分</span></div></div><div class="content">
+<ol>
+<li>［Office 365 Outlook - メールの送信 (V2)］を追加し、宛先・件名・本文を設定する。</li>
+<li>本文には申請内容の要点と、アプリまたはリスト項目へのリンクを入れる。</li>
+<li>共有メールボックスから送る場合は「共有メールボックスからメールを送信する」を使う（送信権限が必要）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>受信者にメールが届き、リンクから該当データを開けること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/connectors/office365" target="_blank" rel="noopener">Office 365 Outlook</a>（最終更新 2024-03-01）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（SMTP ヘッダー）：<ol><li>&quot;x-ms-mail-application&quot; と次の値を指定します。</li><li>&quot;x-ms-mail-operation-type&quot; と次の値を指定します。</li><li>値を持つ Environment Id です。 このヘッダーの存在は、使用している製品によって異なります。</li><li>&quot;x-ms-mail-workflow&quot; と次の値を指定します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-8"><div class="head"><h3><span class="num">3-8</span>エラー時の動作（再試行・通知）を設定する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>主処理を［スコープ］にまとめ、その後ろに「スコープが失敗した場合」に実行する別のスコープ（［実行条件の構成］で「失敗」「タイムアウト」を選択）を置く。</li>
+<li>失敗時は管理者に通知し、リストの状態を「エラー」に更新する。</li>
+<li>外部サービスの一時的な失敗に備え、アクションの設定で再試行ポリシーを確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>わざとエラーを起こしたとき、管理者に通知が届くこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/fix-flow-failures" target="_blank" rel="noopener">クラウド フローのトラブルシューティング</a>（最終更新 2026-01-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（特定のフロー実行を識別する）：<ol><li>Power Automate にサインインします。</li><li>画面の左側から マイ フロー を選択します。</li><li>詳細を取得するフローを選択します。</li><li>フローの詳細ページで 列の編集 を選択します。</li><li>選択したフローの実行履歴ビューに追加する列を選択し、保存 を選択します。</li><li>選択したフローの実行履歴ビューに表示される列のリストを表示します。</li><li>マイ フローを選択します。</li><li>エラーが発生したフローを選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-9"><div class="head"><h3><span class="num">3-9</span>実行回数・件数の制限を確認する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>1 日あたりの Power Platform 要求数（ライセンスごとの上限）と、フロー 1 回あたりの処理件数を見積もる。</li>
+<li>「すべての項目を取得」の件数上限・ページングの設定を確認する。</li>
+<li>大量処理はスケジュールを分散させる、フィルター クエリで対象を絞る、などで要求数を減らす。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>想定件数でテストしたとき、制限による失敗・遅延が起きないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/limits-and-config" target="_blank" rel="noopener">自動化フロー、スケジュールされたフロー、インスタント フローの制限事項</a>（最終更新 2026-07-17）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<h2 id="ch4">第4章 Power BI（集計・可視化レポート） の構築</h2>
+<p class="lead">SharePoint リスト・Dataverse・Excel・SQL Server のデータを集計し、グラフ付きのレポート／ダッシュボードとして共有します。</p>
+<div class="license"><b>ライセンス：</b>レポートを作って共有するには作成者・閲覧者ともに Power BI Pro（または Premium Per User）が必要です。Fabric 容量（F64 以上）のワークスペースなら閲覧者は無料ライセンスで閲覧できます。</div>
+<div class="step" id="s4-1"><div class="head"><h3><span class="num">4-1</span>Power BI Desktop でデータに接続する</h3>
+<div class="tags"><span class="tag">Power BI（集計・可視化レポート）</span><span class="tag">構築</span><span class="tag">目安 40 分</span></div></div><div class="content">
+<ol>
+<li>Power BI Desktop（Microsoft Store 版推奨）をインストールし、組織アカウントでサインインする。</li>
+<li>［データを取得］で接続先を選ぶ（SharePoint Online リスト / Dataverse / Excel / SQL Server）。</li>
+<li>Power Query エディターで不要な列を削除し、データ型（日付・数値）を整える。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>取り込んだ件数が元データと一致していること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-bi/fundamentals/desktop-getting-started" target="_blank" rel="noopener">Power BI Desktop を始めよう</a>（最終更新 2026-02-18）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（Excel から Power BI Desktop にデータをインポートする）：<ol><li>Power BI Desktop を開きます。</li><li>[ホーム] &gt; [データの取得] &gt; Excel を選択します。</li><li>Excel ファイルを参照し、[ 開く] を選択します。</li><li>[ナビゲーター] ウィンドウで、インポートするワークシートまたはテーブルを選択します。</li><li>[ 読み込み] を選択して、データを Power BI に取り込みます。</li><li>Power BI サービス (https://app.powerbi.com) で、レポートまたはデータセットを開きます。</li><li>その詳細オプション …&gt; を選択し、Excelで分析を行います。</li><li>Power BI によって、データセットへのライブ接続を含む Excel ファイルが生成されます。</li></ol></div></div>
+</div>
+<div class="step" id="s4-2"><div class="head"><h3><span class="num">4-2</span>レポートを作成する</h3>
+<div class="tags"><span class="tag">Power BI（集計・可視化レポート）</span><span class="tag">構築</span><span class="tag">目安 1 時間 30 分</span></div></div><div class="content">
+<ol>
+<li>1 ページに載せる図は 5〜7 個までにし、左上に最重要の指標（カード）を置く。</li>
+<li>期間・部署などのスライサーを配置し、全体を絞り込めるようにする。</li>
+<li>計算が必要な指標はメジャー（DAX）で作る（例: 平均所要日数）。</li>
+<li>行レベル セキュリティ（RLS）が必要なら、役割を定義する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>スライサーで絞り込んだとき、すべての図が連動して正しい値になること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-bi/create-reports/desktop-report-view" target="_blank" rel="noopener">Power BI Desktop のレポート ビュー: レポートを作成する</a>（最終更新 2026-02-04）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s4-3"><div class="head"><h3><span class="num">4-3</span>問い合わせ分析レポートを作る</h3>
+<div class="tags"><span class="tag">Power BI（集計・可視化レポート）</span><span class="tag">構築</span><span class="tag">目安 1 時間</span><span class="tag sc">シナリオ固有</span></div></div><div class="content">
+<ol>
+<li>Dataverse に接続し、ケース（incident）テーブルから件数・分類・解決時間を取り込む。</li>
+<li>分類別件数の推移、SLA 違反率、担当者別の対応件数を表示する。</li>
+<li>問い合わせの多い分類は、ナレッジ記事や製品改善のテーマとして共有する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>月次の問い合わせ件数が Customer Service のビューの件数と一致すること。</div>
+</div>
+<div class="step" id="s4-4"><div class="head"><h3><span class="num">4-4</span>ワークスペースに発行して共有する</h3>
+<div class="tags"><span class="tag">Power BI（集計・可視化レポート）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>Power BI サービス（https://app.powerbi.com）で業務用のワークスペースを作り、作成者を「メンバー」以上に設定する。</li>
+<li>Power BI Desktop の［発行］でワークスペースに発行する。</li>
+<li>閲覧者には、ワークスペースの「アプリ」を作成して配布する（閲覧者にワークスペースの権限を与えない）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>閲覧者のアカウントでアプリを開き、レポートが表示されること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-bi/collaborate-share/service-create-distribute-apps" target="_blank" rel="noopener">Power BI でアプリを発行する</a>（最終更新 2025-12-01）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（アプリのセットアップ）：<ol><li>ワークスペースのリスト ビューで、[アプリの作成] を選択して、ワークスペースからアプリを作成して発行するプロセスを始めます。</li><li>[セットアップ] タブで、アプリに名前を付け、ユーザーがアプリを見つけるのに役立つ説明を追加します。 テーマの色を設定し、サポート サイトへのリンクを追加し、連絡先情報を指定することもできます。</li><li>[次へ: コンテンツの追加] を選択します。</li><li>[詳細設定] を展開し、[Allow users to make a copy of the reports in this app] (ユーザーがこのアプリのレポートのコピーを作成できるようにする) を選択します。</li><li>[次へ: コンテンツの追加] を選択します。</li><li>[詳細設定] を展開します</li><li>[非表示コンテンツへのアクセス] で、設定を [オン] に切り替えます。</li><li>[次へ: コンテンツの追加] を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s4-5"><div class="head"><h3><span class="num">4-5</span>データの自動更新を設定する</h3>
+<div class="tags"><span class="tag">Power BI（集計・可視化レポート）</span><span class="tag">設定・連携</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>ワークスペースでセマンティック モデルの［設定］&gt;［データ ソースの資格情報］を設定する。</li>
+<li>［スケジュールされた更新］をオンにし、更新時刻とタイム ゾーンを設定する（Pro は 1 日 8 回まで）。</li>
+<li>社内のデータ（SQL Server 等）を使う場合は、オンプレミス データ ゲートウェイを割り当てる。</li>
+<li>更新失敗時の通知先を設定する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>翌日、更新履歴に成功が記録され、レポートの値が最新になっていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-bi/connect-data/refresh-scheduled-refresh" target="_blank" rel="noopener">更新スケジュールの構成</a>（最終更新 2026-02-13）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋：<ol><li>ワークスペースに移動し、ワークスペース コンテンツ リストからセマンティック モデルを選択します。</li><li>セマンティック モデルの詳細ページで、[更新]&gt;[更新のスケジュール] の順に選択します。</li><li>更新履歴の表示: ワークスペースに移動し、セマンティック モデルを選択してから、[ 更新&gt;履歴の参照] を選択します。 更新の試行ごとに、状態、開始時刻、期間、およびエラー メッセージを確認できます。</li><li>ゲートウェイの状態を確認する: セマンティック モデルの設定で、[ ゲートウェイとクラウド接続 ] セクションを開き、ゲートウェイがオンラインであることを確認します。</li><li>資格情報の更新: 資格情報の有効期限が切れているか変更された場合は、セマンティック モデルの設定で データ ソースの資格情報 に移動し、再入力します。</li><li>セマンティック モデルの設定に移動し、 更新&gt;更新のスケジュールを選択します。</li><li>基になる問題を解決します (たとえば、データ ソースの資格情報の有効期限が切れた 資格情報を更新します)。</li><li>[ 更新スケジュールの構成 ] スライダーを [オン] に戻し、[ 適用] を選択します。</li></ol></div></div>
+</div>
+<h2 id="ch5">第5章 Dynamics 365 Customer Service（問い合わせ管理） の構築<span class="premium">Premium</span></h2>
+<p class="lead">問い合わせを「ケース」として受け付け、キューでの振り分け、SLA（対応期限）管理、ナレッジ記事の活用までを一元管理するアプリです。</p>
+<div class="license"><b>ライセンス：</b>Dynamics 365 Customer Service（Professional / Enterprise）の利用者ライセンスが必要です。チャット・音声チャネルは Contact Center の追加ライセンスが要ります。</div>
+<div class="step" id="s5-1"><div class="head"><h3><span class="num">5-1</span>キューを作成し、担当チームを割り当てる</h3>
+<div class="tags"><span class="tag">Dynamics 365 Customer Service（問い合わせ管理）</span><span class="tag">構築</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>Customer Service 管理センターで［キュー］を開き、窓口ごと（例: 製品 A 窓口・請求窓口）にキューを作る。</li>
+<li>キューのメンバー（担当チーム）を追加する。</li>
+<li>窓口のメール アドレスをキューに関連付ける。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>キューの一覧に作成したキューが表示され、メンバーがケースを取得できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/set-up-queues-manage-activities-cases" target="_blank" rel="noopener">ケース用の基本キューの作成と管理</a>（最終更新 2026-05-29）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（キューを作成）：<ol><li>Copilot サービス管理センターのサイト マップで、カスタマー サポートの [キュー] を選択します。</li><li>キュー ページで、基本キュー に対して 管理 を選択します。</li><li>新しいキューを作成するには、新規 を選択します。 キューを編集するには、キューの一覧でキューを選択し、コマンド バーで編集を選択します。</li><li>概要タブに、次の情報を入力します。</li><li>競合タブ の オムニチャネル セクションでは、次のことができます。</li><li>Copilot サービス管理センターのサイト マップで、Customer サポート に移動し、Queues を選択します。</li><li>表示されるページで、ルーティング ダイアログ の 管理 を選択します。</li><li>キュー&gt;ルーティング ダイアログ ページで、次を実行します。</li></ol></div></div>
+</div>
+<div class="step" id="s5-2"><div class="head"><h3><span class="num">5-2</span>メールからケースを自動作成する</h3>
+<div class="tags"><span class="tag">Dynamics 365 Customer Service（問い合わせ管理）</span><span class="tag">構築</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>サーバー側同期で窓口のメールボックスを Dataverse に接続し、メールボックスの承認とテストを行う。</li>
+<li>レコードの自動作成と更新のルールで、受信メールからケースを作成する条件（差出人が既存の顧客か など）を設定する。</li>
+<li>同じ件名の返信は既存ケースに関連付けるよう設定する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>窓口アドレスにテスト メールを送ると、ケースが作成されてキューに入ること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/automatically-create-update-records" target="_blank" rel="noopener">レコードを自動的に作成または更新する</a>（最終更新 2026-08-26）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（レコードを自動的に作成または更新するルールを設定する）：<ol><li>サイト マップで 顧客サポート の サポート案件設定 を選択します。 [ケース設定] ページが表示されます。</li><li>自動レコード作成および更新ルール セクションで、管理 を選択します。 レコード作成と更新ルールのページが表示されます。</li><li>新規をクリックします。 「新しいレコード作成および更新ルール」ページが表示されます。</li><li>基本タブのステップ1:詳細に以下を入力してください:</li><li>保存を選択します。 ステップ 2: 評価の条件と実行するアクション の領域が有効化されます。</li><li>ステップ 2: 評価の条件と実行するアクション にて 新規を選択します。 条件ビルダーページが表示されます。</li><li>次の手順を実行します:</li><li>実行するアクション&gt;作成するレコードで、値がケースになっていることを確認してください。 メール活動の条件が満たされるとケースが作成されます。</li></ol></div></div>
+</div>
+<div class="step" id="s5-3"><div class="head"><h3><span class="num">5-3</span>ケースの振り分け（ルーティング）を設定する</h3>
+<div class="tags"><span class="tag">Dynamics 365 Customer Service（問い合わせ管理）</span><span class="tag">設定・連携</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>小規模なら基本ルーティング（ルール セット）で、分類・優先度に応じてキューに振り分ける。</li>
+<li>担当者のスキル・稼働状況で自動割り当てしたい場合は、統合ルーティングを有効にして設定する。</li>
+<li>振り分けルールの優先順位と、どのルールにも当たらない場合の既定キューを決める。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>分類の異なるテスト ケースが、それぞれ正しいキューに入ること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/create-rules-automatically-route-cases" target="_blank" rel="noopener">基本的なルーティング規則セットを使用したサポート案件のルーティング</a>（最終更新 2026-05-08）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（カスタム アプリのルーティング規則セットのサイト マップを追加する）：<ol><li>https://&lt;org&gt;.dynamics.com/apps にサイン インして、アプリ デザイナーに移動します。</li><li>カスタム アプリで、その他のオプション省略記号 (...) を選択し、 アプリ デザイナーで開くを選択します。 アプリ デザイナー ページが表示されます。</li><li>サイト マップ 横にある鉛筆アイコンを選択します。 顧客サービス ハブ ページが表示されます。</li><li>サービス管理 などのルーティング規則セット エンティティを追加する領域を選択し、追加 を選択して、サブエリア を選択します。 サブエリア セクションが右側のウィンドウに表示されます。</li><li>一般 セクションの プロパティ タブで、次の操作を行います:</li><li>サイト マップを保存して公開します。</li><li>Copilot サービス管理センターのサイト マップで、[ルーティング] を選択 します。 ルーティング ページが表示されます。</li><li>基本ルーティング ルール設定の管理を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s5-4"><div class="head"><h3><span class="num">5-4</span>SLA（対応期限）を設定する</h3>
+<div class="tags"><span class="tag">Dynamics 365 Customer Service（問い合わせ管理）</span><span class="tag">設定・連携</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>営業時間（稼働日・休日）を設定する。</li>
+<li>SLA を作成し、優先度ごとに初回回答・解決の期限（KPI）と、警告・違反時のアクションを設定する。</li>
+<li>SLA を既定にするか、条件（顧客の契約）で適用する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>テスト ケースの画面に期限のタイマーが表示され、期限切れで警告が出ること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/define-service-level-agreements" target="_blank" rel="noopener">SLA を設定する</a>（最終更新 2026-08-25）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋：<ol><li>前提条件を確認する</li><li>SLA KPI を作成する。</li><li>SLA を作成する。</li><li>SLA を適用する</li><li>Copilot Service 管理センターのサイトマップで、オペレーション の サービス条件 を選択します。 サービスの使用条件 ページが表示されます。</li><li>SLA KPIs セクションで、管理 を選択します。 アクティブな SLA KPI ビューが表示されます。</li><li>SLA アイテムを追加したい SLA を選択します。</li><li>新規 を選択します。 新規 SLA KPI ページが表示されます。</li></ol></div></div>
+</div>
+<div class="step" id="s5-5"><div class="head"><h3><span class="num">5-5</span>ナレッジ記事を整備する</h3>
+<div class="tags"><span class="tag">Dynamics 365 Customer Service（問い合わせ管理）</span><span class="tag">設定・連携</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>ナレッジ管理を有効にし、ケース フォームにナレッジ検索を表示する。</li>
+<li>よくある問い合わせの回答を記事として登録し、レビュー → 公開の手順を決める。</li>
+<li>解決したケースから記事を作る運用にする。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>ケース画面のナレッジ検索で、関連する記事が表示されること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/set-up-knowledge-management-embedded-knowledge-search" target="_blank" rel="noopener">ナレッジ マネージメントを構成する</a>（最終更新 2026-07-20）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（ナレッジ管理を設定する）：<ol><li>Copilot Service 管理センターのサイトマップで、サポート エクスペリエンスのナレッジ を選択します。 ナレッジ ページが表示されます。</li><li>レコードの種類 セクションで、管理 を選択します。</li><li>全般設定 セクションで、管理 を選択します。 全般設定 ページが表示されます。</li><li>または、カテゴリー セクションで、管理 を選択します。 カテゴリー システム ビュー ページが表示されます。 レコードのカテゴリーの論理構造を作成および管理できます。 詳細は、カテゴリの作成と管理を参照してください。</li><li>フィルター セクションで、検索フィルタ―を有効にする を はい に切り替えます。 サービス担当者が、自分の領域に関連のある検索フィルターを保存できるようにする場合は、エージェントがパーソナライズできるようにする を はい に切り替えます。</li><li>ポータル セクションで、管理 を選択します。 ポータル ページが表示されます。</li><li>または、記事テンプレート セクションで、管理 を選択します。 記事テンプレート システム ビュー ページが表示されます。 ナレッジ作成者が一貫した表現やメッセージを使用できるようにするためのテンプレートを作成できます。 詳細は、記事のテンプレートを作成するを参照してください。</li><li>または、検索プロバイダー セクションで、管理 を選択します。 検索プロバイダー システム ビュー ページが表示されます。 検索プロバイダーを使用して、現在の Dynamics 365 組織外のデータ ソースからのファイル、ドキュメント、または記事の検索を統合できます。 詳細は、外部検索プロバイダーの設定を参照してください。</li></ol></div></div>
+</div>
+<h2 id="ch6">第6章 テストと展開</h2>
+<p class="lead">作ったものを利用者の立場で確認し、公開・共有して業務に乗せるまでの作業です。</p>
+<div class="step" id="s6-1"><div class="head"><h3><span class="num">6-1</span>テスト観点を洗い出して受け入れテストを行う</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">テスト・展開</span><span class="tag">目安 2 時間</span></div></div><div class="content">
+<ol>
+<li>正常系（通常の入力・承認・完了）と異常系（未入力・重複・差し戻し・期限切れ）のテストケースを表にする。</li>
+<li>利用者の権限ごと（一般利用者・承認者・管理者）に、見える・操作できる範囲が正しいかを確認する。</li>
+<li>実際の業務担当者 2〜3 名に、手順書なしで操作してもらい、迷った箇所を記録して改善する。</li>
+<li>不具合・改善要望は台帳に記録し、対応要否を判断してから本番展開する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>テストケースがすべて「合格」または「対応不要と判断済み」になっていること。</div>
+</div>
+<div class="step" id="s6-2"><div class="head"><h3><span class="num">6-2</span>担当者がケースを処理する手順を確認する</h3>
+<div class="tags"><span class="tag">Dynamics 365 Customer Service（問い合わせ管理）</span><span class="tag">テスト・展開</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>担当者がキューからケースを取得し、顧客への回答メールを送信・記録する流れを確認する。</li>
+<li>解決時は解決の種類と内容を入力して［ケースの解決］を行う。</li>
+<li>エスカレーション（上位者・別窓口への転送）の手順を確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>受付から解決までの一連の操作を、担当者が手順書なしで行えること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/use/customer-service-hub-user-guide-create-a-case" target="_blank" rel="noopener">サポート案件に関する作業</a>（最終更新 2026-07-30）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（サポート案件を作成する）：<ol><li>Copilot Service ワークスペースで、 カスタマー サービス担当者ダッシュボードに移動します。 Customer Service Hub を使用している場合は、サイト マップで Service&gt;Cases に移動します。</li><li>コマンド バーで、新規サポート案件を選択します。 また、新しいサポート案件を簡単に作成するには、ナビゲーション バーで を選択し、サポート案件 を選択します。 画面の右側に垂直ポップアップが開きます。</li><li>[概要] に移動し、[ケース タイトル] フィールドに説明的なタイトルを入力してケースを識別します。</li><li>情報カテゴリフィールドで、情報カテゴリを選択します。 サポート案件とテーマを関連付けておくと、類似するサポート案件を検索したり、関連する記事を探したりすることができます。 必要な情報カテゴリが一覧に表示されない場合は、管理者に問い合わせて追加を依頼します。</li><li>顧客を見つける:</li><li>問い合わせ方法フィールドで、このサポート案件を開始したチャンネルを選択します。</li><li>製品フィールドで、このサポート案件に関する製品を選択します。 製品ファミリ、ドラフト製品、ドラフト製品バンドルは選択できません。</li><li>顧客にどんなサポートを提供するかを表示するには、権利検索ボタンを選択し、アクティブな権利を選択します。 サポート案件のレコードの権利セクションには、顧客に対するすべてのアクティブな権利がリストされます。</li></ol></div></div>
+</div>
+<div class="step" id="s6-3"><div class="head"><h3><span class="num">6-3</span>フローを共有し、所有者を複数にする</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">テスト・展開</span><span class="tag">目安 15 分</span></div></div><div class="content">
+<ol>
+<li>フローの詳細画面で［所有者］に共同所有者（個人またはグループ）を追加する。</li>
+<li>インスタント フローを利用者が実行する場合は［実行のみのユーザー］を設定し、接続を誰のものにするか（実行者 / 固定の接続）を決める。</li>
+<li>サービス アカウント（業務専用アカウント）で接続を作ると、担当者の異動の影響を受けにくい。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>共同所有者のアカウントでフローを開き、実行履歴を確認できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/create-team-flows" target="_blank" rel="noopener">クラウド フローを共有する</a>（最終更新 2026-08-19）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（クラウド フローに所有者を追加する）：<ol><li>Power Automate にサインインして マイ フロー を選択します。</li><li>共有するフローを選択し、垂直の省略記号 (⋮) を選択してから 共有 を選択します。</li><li>所有者として追加する個人またはグループの名前、メール アドレス、またはグループ名を入力します。</li><li>フローの詳細ページの 所有者 セクションで、編集 を選択します。</li><li>削除したい所有者の横にある Delete（ごみ箱アイコン）を選択します。</li><li>確認ダイアログ ボックスで 削除 を選択します。</li><li>変更するフローへの移動します。</li><li>編集 を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s6-4"><div class="head"><h3><span class="num">6-4</span>利用者へ展開し、使い方を周知する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">テスト・展開</span><span class="tag">目安 1 時間</span></div></div><div class="content">
+<ol>
+<li>利用者向けに 1〜2 ページの「使い方」（画面の開き方・入力の流れ・問い合わせ先）を用意する。</li>
+<li>Teams のチャネルにアプリ・手順のリンクをピン留めするなど、日常的に目に入る導線を作る。</li>
+<li>最初の 2 週間は問い合わせ窓口を明確にし、質問をよくある質問（FAQ）にまとめて共有する。</li>
+<li>旧運用（紙・メール・Excel）をいつ止めるかを決め、並行期間を設ける。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>対象者全員に案内が届き、最初の 1 週間で実際の利用記録（申請・実行履歴）が残っていること。</div>
+</div>
+<h2 id="ch7">第7章 運用と保守</h2>
+<p class="lead">使い始めた後に、定期的に行う確認と保守の作業です。</p>
+<div class="step" id="s7-1"><div class="head"><h3><span class="num">7-1</span>利用状況と失敗を定期的に確認する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">運用</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>管理センターの分析（Power Apps / Power Automate の使用状況）で、利用者数・起動回数・失敗したフローを月次で確認する。</li>
+<li>失敗したフローは所有者に通知が届くため、通知を受け取るメールボックス・担当者を決めておく。</li>
+<li>使われていないアプリ・フローは所有者に確認し、不要なら削除する（台帳も更新）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>月次の確認結果（利用者数・失敗件数・対応内容）が台帳に記録されていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/analytics-common-data-service" target="_blank" rel="noopener">Microsoft Dataverse分析の表示とダウンロード</a>（最終更新 2025-06-02）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋：<ol><li>Power Platform 管理センターにサインインします。</li><li>ナビゲーション ウィンドウで、[管理] を選択 します。</li><li>管理ペインの製品で、Dataverse を選択します。</li><li>ページ上の Dataverse 分析オプションを表示します。</li><li>フィルターの変更 を選択します。</li><li>ドロップダウン リストから希望する環境と期間を選択します。</li><li>[適用] を選択して変更を保存します。 すべての Dataverse 分析レポートは、この選択プロセスを使用して利用できます。</li></ol></div></div>
+</div>
+<div class="step" id="s7-2"><div class="head"><h3><span class="num">7-2</span>バックアップと変更管理のルールを決める</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">運用</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>アプリは発行ごとにバージョンが残る（以前のバージョンに復元できる）ことを作成者に周知する。</li>
+<li>フローやアプリはソリューションとしてエクスポートし、定期的に保管する（ALM を採用した場合はソース管理に保存）。</li>
+<li>変更は「依頼 → 開発 → テスト → 発行」の順で行い、利用者への影響がある変更は事前に告知する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>直近の変更について、誰が・いつ・何を変えたかを説明できること。</div>
+</div>
+<div class="step" id="s7-3"><div class="head"><h3><span class="num">7-3</span>容量と監査ログを定期的に確認する</h3>
+<div class="tags"><span class="tag">Dataverse（業務データ基盤）</span><span class="tag">運用</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>管理センターの容量画面で、データベース・ファイル・ログの使用量を月次で確認する。</li>
+<li>監査を有効にしている場合は、ログの保持期間を決めて古いログを削除する。</li>
+<li>添付ファイルが多い業務は、ファイル容量の増え方を見て、SharePoint への保管も検討する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>容量の使用率が上限の 80% を超えていないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/create-edit-metadata" target="_blank" rel="noopener">Microsoft Dataverse におけるテーブルとメタデータ</a>（最終更新 2026-04-17）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s7-4"><div class="head"><h3><span class="num">7-4</span>実行履歴と失敗を監視する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">運用</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>フローの詳細画面で 28 日間の実行履歴を確認し、失敗した実行の原因を確認する。</li>
+<li>失敗が続くとフローが自動で無効になる場合があるため、所有者への通知メールを見落とさない。</li>
+<li>接続の有効期限切れ（パスワード変更など）に備え、接続の状態を定期的に確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>過去 1 か月の失敗が 0 件、または原因と対応が記録されていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/error-checker" target="_blank" rel="noopener">フロー チェッカーでエラーを見つけ、修正する</a>（最終更新 2025-03-05）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（エラーと警告を解決する）：<ol><li>フロー チェッカーを実行するには、フロー チェッカー アイコン (コマンド バーの聴診器アイコン) を選択します。</li><li>フロー チェッカー パネルで、エラーまたは警告を選択し、チェッカーの赤いテキストを使用してエラーを修正します。</li><li>フロー チェッカーをもう一度実行します。 エラーまたは警告がない場合は、エラーが見つかりませんでしたというメッセージが表示されます。 フローが期待通りに機能することを確認するために、フローをテストすることをお勧めします。</li><li>フロー チェッカーを実行するには、フロー チェッカーを選択します。 ご利用のフロー内で 1 つまたは複数のエラー、潜在的なエラー、または警告を検出すると、赤色のドットが表示されます。</li><li>この問題の詳細を確認するには、フロー チェッカーパネルでエラーまたは警告を展開してください。</li><li>フローチェッカー パネルで、エラーまたは警告を選択します。 たとえば、次のスクリーンショットでは、エラーは 「メッセージ ID」は必須です。</li><li>エラーを修正してます。</li><li>フロー チェッカーをもう一度実行します。 エラーや警告が表示されない場合は、テストを行って、フローが想定どおりに動作するか確認することをお勧めします。</li></ol></div></div>
+</div>
+<div class="step" id="s7-5"><div class="head"><h3><span class="num">7-5</span>レポートの利用状況と更新を管理する</h3>
+<div class="tags"><span class="tag">Power BI（集計・可視化レポート）</span><span class="tag">運用</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>ワークスペースの使用状況メトリックで、閲覧数の少ないレポートを見直す。</li>
+<li>データ元の列変更がある場合は、事前にレポートへの影響を確認する。</li>
+<li>指標の定義を変えたときは、レポート内に変更履歴を残す。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>更新失敗の通知が 0 件、または対応済みであること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-bi/connect-data/refresh-data" target="_blank" rel="noopener">Power BI でのデータの更新</a>（最終更新 2025-09-18）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（更新の取り消し）：<ol><li>更新中のセマンティック モデルに移動し、[更新のキャンセル] を選択します。</li><li>[更新の取り消し] ポップアップ ウィンドウで、[はい] を選択します。</li></ol></div></div>
+</div>
+<h2 id="appendix">付録A 最新仕様トピック（リリース計画）</h2>
+<p class="lead">選んだ機能群に関係する製品の、直近 6 か月以内に提供された機能と今後の予定です（リリース プランナーより）。</p>
+<table class="list"><tr><th style="width:18%">製品</th><th>機能</th><th style="width:19%">状態</th><th style="width:12%">日本での提供</th></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>Agentic Center of Enablement を使用してガバナンスを自動化する</b><br><span style="color:#57606a;font-size:12px">この機能は、リスクの検出、問題の優先順位付け、修復計画の自動化を行う AI エージェントを使用して、ガバナンスを事後対応からプロアクティブに変換し、手動の労力とリスクを軽減します。</span></td><td>プレビュー中（2026-09～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>強化された管理者コントロールを使用してエージェントのセキュリティを管理する</b><br><span style="color:#57606a;font-size:12px">新しいガバナンス コントロールを使用すると、テナントでのCopilotとエージェントの開発をガイドし、組織の要件に合ったガバナンス ポリシーを適用し、新しいイノベーションの機会を開くことができます。</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>Power Platform リソース全体の運用正常性の問題をすばやく検出する</b><br><span style="color:#57606a;font-size:12px">この機能は、組織が Power Platform リソース全体の運用上の正常性の問題をすばやく検出するのに役立ちます。これにより、ダウンタイムと中断されたビジネス プロセスのコストが削減されます。 アラートを 24 時間ごとに確実に実行するように構成でき、1 時間の評価頻度でアラートを設定できます。 この頻度は、チームが早期に劣化をキャッチするのに役立ち、手動での監視やエンジニアリングの介入の必…</span></td><td>プレビュー中（2026-09～）</td><td>日本 2026-09</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>マルチグレーダー比較</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・評価結果への信頼度を高めます。 ・成績の違いを特定するのに役立ちます。 ・評価の質の分析を支援します。 ・採点戦略間の比較がしやすくなります。</span></td><td>プレビュー中（2026-09～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>AIノードの評価</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・生産前にAIノードの品質を検証できる仕組みです。 ・AI駆動のワークフローに対する信頼感を高めます。 ・トラブルシューティングや反復のスピードを上げます。 ・AIシナリオ間で一貫した品質測定を提供します。</span></td><td>プレビュー中（2026-09～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>アプリをデフォルト環境から移動させる</b><br><span style="color:#57606a;font-size:12px">既定の環境からマネージド環境にアプリケーションを移動するための合理化されたアプローチを提供することで、リスクと管理オーバーヘッドを軽減します。 この機能を使用すると、組織は、コンプライアンス ポリシーを適用し、Power Platform 資産をより適切に制御し、大規模なデプロイ全体で手動介入なしでガバナンス プラクティスをスケーリングできます。</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>Power Platform でのソース コード統合に対する GitHub のサポート</b><br><span style="color:#57606a;font-size:12px">ソース管理統合機能はソリューション エクスペリエンス内でネイティブに利用できるため、シチズン デベロッパー、コード ファースト デベロッパー、管理者は、さまざまなツールや環境間でバージョン管理、変更追跡、シームレスなチーム コラボレーションのメリットを享受できます。</span></td><td>プレビュー中（2026-08～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>安全グレーダー</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・導入前にAIの安全性を組織が検証するのを支援します。 ・ガバナンスと責任あるAIの実践を改善します。 ・安全基準の一貫した執行を支援します。 ・安全でない回答がユーザーに届くリスクを減らします。</span></td><td>プレビュー中（2026-08～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>全体的なスコア</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・シンプルで分かりやすい品質指標を提供します。 ・評価結果の解釈を簡素化します。 ・評価実行を時系列で比較しやすくします。 ・エージェント間での一貫した品質追跡をサポートします。</span></td><td>プレビュー中（2026-08～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>評価ビューアの役割</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・職務分離を支持します。 ・QAおよび検証チームが独立して作業できるようにします。 ・不要なオーサリング権限を減らします。 ・企業ガバナンスの向上。</span></td><td>プレビュー中（2026-07～）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>管理 MCP サーバーを使用して発見し、構築し、カスタマイズし、拡張すること</b><br><span style="color:#57606a;font-size:12px">管理モデル コンテキスト プロトコル (MCP) サーバーは、開発者とシステム インテグレーターに、カスタム MCP サーバーを検出して構築するための API ベースの中心的な基盤を提供します。 チームは、単一の環境スコープのエンドポイントを使用して、Microsoft 認定または内部 MCP サーバーを検索し、1,470 個のコネクタ アクションと API を検索し、エージェントが必要とする正…</span></td><td>一般提供予定（2026-12）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>Copilot /mention の Dataverse レコードの説明を強化する</b><br><span style="color:#57606a;font-size:12px">Microsoft 365 Copilotが意味のあるコンテキストでビジネス データを表示できるため、汎用ラベルからの混乱を減らし、ユーザーが適切なレコードをすばやく特定して、より迅速なワークフローと信頼性の高い意思決定を促進できます。</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>Microsoft Entra エージェント ID を使用して Dataverse エージェント ユーザーを作成する</b><br><span style="color:#57606a;font-size:12px">この機能により、Microsoft Dataverseでの AI エージェントの安全で準拠した管理が可能になり、リスクが軽減され、自律的および対話型のエージェントのガバナンスが向上します。</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>Microsoft 365 Copilot で Dataverse のビジネス データについてチャットし、推論する</b><br><span style="color:#57606a;font-size:12px">Microsoft 365 Copilot ユーザーが Microsoft 365 Copilot で Microsoft Dataverse の業務データを検索して推論できるようにします。</span></td><td>プレビュー中（2026-06～）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>更新されたツールを使用して Dataverse MCP サーバーの品質を向上させる</b><br><span style="color:#57606a;font-size:12px">Microsoft Dataverse MCP は、より明確なツール境界でエージェント ツールのルーティングを向上させ、構造化されたレコードと共に非構造化データ検索を追加し、MCP と互換性のある任意のクライアントからビジネス スキル管理を導入します。</span></td><td>一般提供済み（2026-06）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>Azure Monitor Application Insights を使用してデータ管理フレームワークを監視する</b><br><span style="color:#57606a;font-size:12px">データ管理フレームワークのテレメトリを使用すると、データのインポートジョブとエクスポート ジョブをリアルタイムで可視化できます。 Azure アプリケーション Insights を通じて進行状況の追跡、詳細なエラー分析情報、プロアクティブ アラートを提供し、チームのトラブルシューティングの迅速化、運用作業の削減、データ管理の信頼性の向上を支援します。</span></td><td>一般提供済み（2026-06）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>一括削除のユーザー エクスペリエンスを向上させる</b><br><span style="color:#57606a;font-size:12px">このリリースにより、Microsoft Dataverse の一括削除ジョブの信頼性と運用上の安全性が大幅に向上します。 障害を理解しやすくし、環境間で構成を移植できるようにすることで、管理者は大規模なデータクリーンアップを確実に実行し、トラブルシューティング時間を短縮し、サポートの依存関係を減らし、より高い環境でコストのかかる構成ミスのリスクを最小限に抑えることができます。</span></td><td>一般提供済み（2026-06）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>Dataverse スキルを使用して、コーディング エージェントで Dataverse ソリューションを構築</b><br><span style="color:#57606a;font-size:12px">コーディング エージェントを使用すると、UI を使用してMicrosoft Dataverseテーブルとソリューションを手動で作成する必要がなくなります。 Dataverse スキルは、テーブル、リレーションシップ、フォーム、ビューを使用して環境に接続し、ソリューションを構築するためのコーディング エージェントをガイドします。 このプロセスには、サンプル データの作成も含まれます。</span></td><td>プレビュー中（2026-06～）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>Dataverse SDK for Python を使用してエージェント フローを構築する</b><br><span style="color:#57606a;font-size:12px">データ サイエンティストと開発者が、Python プログラミングを使用して Dataverse ビジネス データを作成、アクセス、管理できるようにします。 Dataverse SDK for Pythonは、一般的なPythonプログラミング パラダイムとベスト プラクティスを実装し、Dataverse に対するより自然なPython インターフェイスを提供し、コミュニティへの貢献をサポートしま…</span></td><td>一般提供済み（2026-06）</td><td>―</td></tr>
+<tr><td>Microsoft Dataverse</td><td><b>初回のDataverse同期におけるテーブル選択のガイド</b><br><span style="color:#57606a;font-size:12px">ガイド付きテーブルを選択すると、初めて Microsoft Dataverse データを Microsoft Fabric に同期する際の摩擦の主な原因がなくなります。 最初にすべての Dataverse テーブルを同期させ、後で複雑な 管理テーブル エクスペリエンスを移動して不要な選択を元に戻す代わりに、必要なものを事前に正確に選択できます。 この機能により、新しい管理者のオンボーディングの複…</span></td><td>一般提供済み（2026-05）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>オブジェクト中心のプロセス マイニングでプロセス インテリジェンス Studio を有効にする</b><br><span style="color:#57606a;font-size:12px">プロセス インテリジェンス スタジオでは、質問と回答の間の摩擦が解消されます。 厳格なダッシュボードを移動したり、切断されたツールを切り替えたりするのではなく、チームは、分析ニーズにリアルタイムで適応する柔軟でカスタマイズ可能な環境で作業します。 つまり、分析を絶えず再開することなく、分析にかかる時間が短縮され、トレーニングのオーバーヘッドが削減され、複雑なプロセスの質問に取り組む能力が得られま…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>カスタム ダッシュボード タイルの作成と管理</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、ユーザーは外部ツールに頼ることなく、自分の役割またはチームにとって最も重要なメトリックを監視できます。 Automation Center 内でカスタマイズされた視覚化を直接許可することで、ユーザーはより迅速な分析情報を取得し、運用の可視性を向上させ、情報に基づいた意思決定を行うことができます。</span></td><td>プレビュー中（2026-09～）</td><td>日本 2026-09</td></tr>
+<tr><td>Power Automate</td><td><b>統合された Power Apps を使用してより優れたフォームを構築する</b><br><span style="color:#57606a;font-size:12px">組織では、参加している自動化の中で、より豊富な動的入力フォームと応答性の高いユーザー操作がますます必要になっています。 現在、デスクトップ フローは、複雑さを制限し、実行を遅らせ、信頼性リスクを生み出すカスタム プロンプトまたは UI オートメーション サーフェイスに大きく依存しています。 デスクトップ フロー内で完全な Microsoft Power Apps エクスペリエンスを有効にすると、…</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>ダッシュボードでマシンとフローの使用率を表示する</b><br><span style="color:#57606a;font-size:12px">自動化ワークロードでマシン容量がどのように使用されているかについての明確な分析情報を取得します。 フローが依存しているマシンと、そのパフォーマンスを把握できます。 つまり、容量をよりスマートに計画し、アイドル時間を短縮し、インフラストラクチャを最大限に活用できます。</span></td><td>一般提供済み（2026-09）</td><td>日本 2026-09</td></tr>
+<tr><td>Power Automate</td><td><b>データ取り込みのための正規化スキーマインポートのサポートを入手しましょう</b><br><span style="color:#57606a;font-size:12px">既存のデータ パイプラインまたはデータ メッシュ内のデータ製品をお持ちのお客様は、ほとんどの場合、スター スキーマなどの正規化された効率的な形式にこだわりたいと考えています。 現在、Power Automate プロセス マイニングでは、カーディナリティが小さい属性が重複する単一テーブルフォームにイベント ログを変換する必要があります。 スター スキーマのサポートにより、ストレージ ボリュームが…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>フロー チャート ビューを使用してデスクトップ フローを視覚化する</b><br><span style="color:#57606a;font-size:12px">ユーザーがデスクトップ フローの完全な構造を視覚化できる場合、自動化の設計が大幅に容易になります。 フロー チャート ビューは、分岐、サブフロー、決定ポイント、実行パスをより深く理解し、迅速なオンボードを可能にし、フロー構築エラーを減らすのに役立ちます。 ロジックをより明確に表現することで、チームはより効果的に共同作業を行い、問題のトラブルシューティングを迅速に行い、自信を持って自動化資産をスケ…</span></td><td>プレビュー中（2026-08～）</td><td>日本 2026-08</td></tr>
+<tr><td>Power Automate</td><td><b>デスクトップ フローを直接スケジュールする</b><br><span style="color:#57606a;font-size:12px">現在、デスクトップ フローのスケジュール設定には、間接的で複雑なセットアップが必要です。ユーザーはスケジュール トリガーを使用してクラウド フローを作成し、デスクトップ フローに接続し、コンピューターまたはマシン グループを個別に構成する必要があります。 このプロセスにより、摩擦が増し、重複が発生し、実行がスケジュールされている内容、実行されるタイミング、実行場所を理解しにくくなります。 この複…</span></td><td>プレビュー中（2026-08～）</td><td>日本 2026-08</td></tr>
+<tr><td>Power Automate</td><td><b>オブジェクト中心のプロセス マイニング データを Microsoft Fabric セマンティック モデルにエクスポートする</b><br><span style="color:#57606a;font-size:12px">Microsoft Fabricに発行すると、データ サイロが分解され、組織全体のプロセス分析情報の影響が増幅されます。 チームは、プロセス分析をスタンドアロン ツールで分離するのではなく、オブジェクト中心のプロセス メトリックと、財務データ、運用 KPI、顧客情報、その他のエンタープライズ データ ソースをFabricの統合プラットフォーム内でブレンドできるようになりました。 つまり、ビジネス…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>デスクトップ フローでPowerPointプレゼンテーションを自動化する</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、デスクトップ フロー内の日常的なPowerPointタスクを自動化できます。 手動作業を削減し、プレゼンテーションの一貫性を保ち、最も重要なことに集中するための時間を解放します。 さらに、プレゼンテーションの作成をより広範なビジネス プロセスに簡単に統合できるため、よりスマートかつ迅速に作業できます。</span></td><td>プレビュー中（2026-07～）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>作業キュー項目を CSV にエクスポートする</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、Automation Center から CSV ファイルに作業キュー データをすばやくエクスポートできるため、分析の詳細を調べ、カスタム レポートを作成し、チーム間で分析情報を共有できます。 これにより、可視性を高め、コラボレーションを合理化し、よりスマートな意思決定をより迅速に行うことができます。</span></td><td>一般提供済み（2026-07）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>予報と照らし合わせた日中のパフォーマンスを監視してください</b><br><span style="color:#57606a;font-size:12px">コンタクトセンターの予測やスケジュールは数日前から数週間前に作成されますが、需要が計画通りに正確に到着することは稀です。 ボリュームが急増したり、対応時間が長引いたり、エージェントが不在の場合、スーパーバイザーはサービスレベルがすでに低下し、間隔が過ぎるまでギャップに気づかないことが多いです。 日中のパフォーマンスレポートは、計画と実際の日の進行を比較することでその差を埋めています。 スーパーバ…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>日中のボリュームの急増をワークフォースアラートで検出</b><br><span style="color:#57606a;font-size:12px">コンタクトセンターは需要予測に基づいて人員配置を計画しますが、実際の需要は急速に変化します。 会話量が予想を大きく上回ると、キューが増え、サービスレベルが低下する可能性があり、スーパーバイザーが対応する時間がありません。 ワークフォースアラートは、ダッシュボードを継続的に監視することなく、監督者が異常な日中のボリュームの変化を特定するのに役立ちます。 スーパーバイザーはボリュームスパイクを示す偏…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>統合ダッシュボードで過去の品質指標をレビューする</b><br><span style="color:#57606a;font-size:12px">品質スコアを長期的に追跡し、ビジネスに影響を与えるトレンドや変化を見極めましょう。 この洞察により、迅速な対応、プロセスの改善、時間とリソースの節約につながる賢明な意思決定が可能になります。</span></td><td>プレビュー中（2026-09～）</td><td>日本 2026-09</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>AI を使用して顧客の電子メールを自律的に解決する</b><br><span style="color:#57606a;font-size:12px">自律的な電子メール解決により、迅速で一貫性のある応答が得られ、サービス担当者は複雑で影響の大きい問題に集中できるようになります。 大量のメール問い合わせを自動的に解決することで、応答時間やコストを増やすことなく、顧客満足度と運用効率を向上させ、サポートを拡大します。</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>Case Management Agentでメールをカテゴリやサブカテゴリで分類できます</b><br><span style="color:#57606a;font-size:12px">メール分類は、何らかの行動が取られる前に受信メールの管理方法をコントロールできます。 メッセージを自動的に仕分けし、無関係なものは無視し、ケースマネジメントエージェントに日常的な問題を任せ、本当に人の注意が必要なものに集中できます。 これにより、感謝状やニュースレター、スパムなどのサポート以外のメールによる雑多なものが減り、AIとチームの双方が最も重要なことに集中できるようになります。 その結果…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>Customer Intent Agentで次のベストアクションを見る</b><br><span style="color:#57606a;font-size:12px">Next Best Action(NBA)は、サービス担当者がワンクリックでCopilot搭載の一連のアクションを実行できるようにします。 これらの作業には、メールの作成、知識記事の更新、ケースノートの更新などが含まれますが、これらに限定されません。</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>計画グループのためのキャパシティプランを作成する</b><br><span style="color:#57606a;font-size:12px">人員配置の決定は個々の列ではなくチーム全体に焦点を当てるべきです。 通常、1つの代表者のプールが複数のキューやチャネルをサポートしますが、従来のキャパシティプランニングでは各キューを別々に扱います。 これにより複数のFTE見積もりが生まれ、プランナーはそれらを手動で統合しなければならず、共有された人員効率が無視されるため要件が膨らむことがよくあります。 計画グループの支援があれば、グループ全体の…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>予報シナリオを計画グループと関連付ける</b><br><span style="color:#57606a;font-size:12px">コンタクトセンターの需要が単一のキューと完全に一致することはほとんどありません。 ほとんどの事業ライン、拠点、スキルプールは、同じエージェントやサービス目標を共有する複数のキューやチャネルに依存しています。 プランニンググループサポートはこれらのキューやチャネルをまとめ、一つのユニットとして予測できるようにします。 個別のシナリオを同時に扱うのではなく、単一のビューで作業し、そのボリュームと平均…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>遵守トラッカーを計画グループで絞り込む</b><br><span style="color:#57606a;font-size:12px">大規模なコンタクトセンターを監督するのは、チームを見つけるために無限のリストをスキャンしなければならないため非常に難しいです。 これで、プランニンググループに対応したことで、自分が管理するグループのみが表示されるようにアドヒアランストラッカーを絞り込めます。 これにより問題を早く発見し、すぐに対応できるため、問題を後から修正するのではなく、リアルタイムでサービスレベルを維持できます。 この機能は…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Customer Service</td><td><b>計画グループ別に遵守履歴分析をフィルターしてください</b><br><span style="color:#57606a;font-size:12px">遵守は、あなたの仕事の組織方法を反映している場合にのみ重要です。 これまで、過去の遵守報告は計画グループを考慮しておらず、パフォーマンス低下が単一のサポート不足のキューから来ているのか、それとも全てに分散しているのかを見極めるのが難しかったのです。 計画グループサポートを活用することで、重要なグループに分析を集中させ、同じ期間間の遵守状況を比較できます。 これにより、より明確な洞察が得られ、より…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>オーバーフロー アクションを使用して、直接内向き通話のカスタマー エクスペリエンスを保護する</b><br><span style="color:#57606a;font-size:12px">顧客が直接内向きダイヤル番号を呼び出すと、予測可能なエクスペリエンスが期待されます。 適切なエージェントまたはルートが使用できない場合、呼び出し元は長すぎる待機、切断、または一貫性のない処理が行われる可能性があります。 この機能は、コールバックやボイスメールなどの代替オプションをシステムが提示したり、目的のサポート担当者が通話を受けることができないときにキューにルーティングしたりすることで、担当…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>ユーザーグループでブルズアイルーティングを使って会話をオーケストレーションします</b><br><span style="color:#57606a;font-size:12px">従来の割り当て方法は、各キューごとに固定された代表者のプールを使用します。 そのプールに誰もいないと、顧客は無期限に待つか、一般的な代替手段に溢れかえり、すぐに助けてくれたはずの適任な担当者に連絡を取るチャンスを失うことが多いのです。 Bullseyeルーティングでは、管理者が複数のユーザーグループの階層を定義します。 ルーティングロジックは顧客の待ち時間が長くなるごとに各グループを起動します。…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>Windows 365仮想コンピューターの Certify Contact Center</b><br><span style="color:#57606a;font-size:12px">この認定により、組織はWindows 365仮想コンピューターにDynamics 365 Contact Centerを自信を持ってデプロイでき、セキュリティで保護されたスケーラブルで一元的に管理された環境を実現できます。 セキュリティ、コンプライアンス、デバイスの標準化に関するエンタープライズ IT 要件を満たしながら、リモート、ハイブリッド、グローバル分散サービス担当者などの最新の従業員モデ…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>以前に顧客とやり取りした専門家に会話を割り当てる</b><br><span style="color:#57606a;font-size:12px">顧客を過去または推奨する専門家に自動的に割り当てることで、より迅速かつパーソナライズされたサポートを提供します。 繰り返しまたはフォローアップの会話を、設定可能な時間枠内で最新または推奨する専門家にルーティングすることで、顧客の繰り返しを減らし、継続性を高め、解決を加速させます。 前の専門家が不在の場合、システムは賢く次に最も適格な専門家にリフットダウンし、サービスレベルが維持されます。 これに…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>自然言語プレイブックで会話配信をオーケストレーションする</b><br><span style="color:#57606a;font-size:12px">従来の自動会話配信システムは、複雑なルールと静的な構成に依存しており、保守が困難であり、会話ライフサイクル全体で条件が変化するにつれて適応できません。 新しい AI を利用した会話オーケストレーションを使用した統合ルーティングでは、エージェント AI の機能を使用して、会話ライフサイクル全体にわたってイベントを継続的に監視し、必要に応じて適切なアクションで応答します。 これは、静的システムからオ…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>キューが閉じたり、スタッフが割り当てられていないときに待機中の会話を処理する</b><br><span style="color:#57606a;font-size:12px">この機能により、担当者が利用できないときに顧客が待ち時間を取らなくすることができます。 キューの移行が稼働時間外になるか、すべてのサポート担当者がログアウトされるかに関係なく、システムは、ボイスメール、コールバック、代替キューなどの構成済みのフォールバック オプションに会話を事前にルーティングします。 組織は、待機時間の短縮と破棄の削減、ピーク時の負荷や予期しないスタッフ配置のギャップ時の顧客満…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>データ マスキングを使用して顧客データを保護する</b><br><span style="color:#57606a;font-size:12px">顧客サービス担当者が顧客によって誤って共有された個人を特定できる情報 (PII) をマスキング可能にすることで、顧客の機密データを保護します。</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>音声生体認証を使用して認証を行い、セキュリティを強化する</b><br><span style="color:#57606a;font-size:12px">認証および不正防止エージェントは、コンタクト センターでの不正行為とエージェントの運用コストを削減することで、ビジネス価値を提供します。 多要素認証戦略の構成要素として、音声ベースの検証により ID の保証が向上すると同時に、通話時間が短縮され、エージェントの労力が削減されます。 同時に、呼び出し元が話すとおりに自然に認証することで、カスタマー エクスペリエンスとスケーラビリティが向上します。 …</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>PSTN 番号と IVR について、安全に相談、転送する</b><br><span style="color:#57606a;font-size:12px">この機能により、カスタマーサービス担当者は、支払いシステムなどのサードパーティのエンドポイントに安全に相談し、通話を転送できます。 この機能は、録音と文字起こしを自動的に一時停止し、発信者がDTMFを介して外部システムと対話できるようにします。</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Dynamics 365 Contact Center</td><td><b>強化されたリアルタイム翻訳を使用する</b><br><span style="color:#57606a;font-size:12px">この機能により、ユーザーは翻訳サービス向けのすぐに使用できるソリューションを得られるため、独自の Web リソースを用意する必要がありません。 サービス担当者は、より多くの設定オプションを備えた最新の機能を利用できるようになります。 担当者は、自身のスキルや好みに応じて、より適切に会話内容を調整できるようになります。 この機能は透明性があり、刷新された設定によって、担当者が選択した言語で会話をよ…</span></td><td>プレビュー中（2026-09～）</td><td>日本 2026-09</td></tr>
+</table>
+<p>リリース計画の対象外：Power BI（集計・可視化レポート）（下の新機能情報を参照）</p>
+<div class="box"><b>新機能情報</b><ul>
+<li><a href="https://learn.microsoft.com/ja-jp/power-automate/whats-new" target="_blank" rel="noopener">Power Automate の新機能</a>（最終更新 2025-07-10）</li>
+<li><a href="https://learn.microsoft.com/ja-jp/power-bi/fundamentals/whats-new" target="_blank" rel="noopener">Power BI の新機能 2026年8月更新</a>（最終更新 2026-08-18）</li>
+</ul></div>
+<h2>付録B 学習リソース（Microsoft Learn）</h2>
+<table class="list"><tr><th>モジュール</th><th style="width:12%">所要時間</th><th style="width:22%">レベル</th></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/power-bi-copilot/" target="_blank" rel="noopener">Power BI 用 Copilot を使用して対話型レポートを作成する</a></td><td>26 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/clean-data-power-bi/" target="_blank" rel="noopener">Power BI でのデータのクリーンアップ、変換、および読み込み</a></td><td>121 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/get-data/" target="_blank" rel="noopener">Power BI でのデータの取得</a></td><td>106 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/describe-microsoft-dataverse/" target="_blank" rel="noopener">Microsoft Dataverse について説明する</a></td><td>43 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/publish-share-maintain-app/" target="_blank" rel="noopener">キャンバス アプリの公開、共有、および管理</a></td><td>27 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/create-manage-fields-within-entity/" target="_blank" rel="noopener">Dataverse でテーブル内の列を作成および管理する</a></td><td>66 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/describe-microsoft-power-platform-administration-governance/" target="_blank" rel="noopener">Microsoft Power Platform での管理とガバナンスについて説明する</a></td><td>40 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/get-started-flows/" target="_blank" rel="noopener">Power Automate に関する入門情報</a></td><td>62 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/manage-user-information/" target="_blank" rel="noopener">ユーザー情報を管理するためのフローの構築</a></td><td>23 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/get-started-with-power-bi/" target="_blank" rel="noopener">Power BI を使用してビルドを開始する</a></td><td>21 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/data-analytics-microsoft/" target="_blank" rel="noopener">データを分析情報に変換する分析プロセスを調べる</a></td><td>18 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/microsoft-learn-educators-course-preparation/" target="_blank" rel="noopener">Microsoft Learn for Educators コースの準備</a></td><td>17 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/microsoft-learn-educators-course-plan/" target="_blank" rel="noopener">Microsoft Learn for Educators のコース計画</a></td><td>22 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/explore-self-service-capabilities/" target="_blank" rel="noopener">Dynamics 365 のセルフサービス機能を調べる</a></td><td>66 分</td><td>beginner</td></tr>
+</table>
+<h2>付録C 参照した公式ドキュメント</h2>
+<table class="list"><tr><th style="width:32%">ページ</th><th>目次上の場所</th><th style="width:11%">最終更新</th><th style="width:16%">照合結果</th></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/pricing-billing-skus" target="_blank" rel="noopener">Microsoft Power Platform のライセンスの概要</a></td><td>Power Platform &gt; Power Platform の管理 &gt; ライセンス &gt; Overview</td><td>2026-08-25</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/signup-question-and-answer" target="_blank" rel="noopener">組織内の Power Apps ライセンスの管理</a></td><td>Power Platform &gt; Power Platform の管理 &gt; ライセンス &gt; Power Apps のライセンス &gt; Power Apps ライセンスの管理</td><td>2024-04-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/create-environment" target="_blank" rel="noopener">Power Platform 管理センターで環境を作成および管理する</a></td><td>Power Platform &gt; Power Platform の管理 &gt; Environments &gt; 環境を管理する &gt; 環境の作成</td><td>2026-05-06</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/wp-data-loss-prevention" target="_blank" rel="noopener">データ ポリシー</a></td><td>Power Platform &gt; Power Platform の管理 &gt; セキュリティ &gt; データとプライバシー &gt; データ ポリシー &gt; データ ポリシー</td><td>2026-04-07</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/data-platform-intro" target="_blank" rel="noopener">Microsoft Dataverseとは</a></td><td>Dataverse &gt; Dataverse とは</td><td>2026-03-31</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/overview-cloud" target="_blank" rel="noopener">クラウド フローの概要</a></td><td>クラウド フロー &gt; 概要</td><td>2026-07-24</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-bi/fundamentals/power-bi-overview" target="_blank" rel="noopener">Power BI とは?</a></td><td>概要 &gt; Power BIとは</td><td>2026-03-23</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/overview-cases" target="_blank" rel="noopener">サポート案件管理の概要</a></td><td>Dynamics 365 顧客サービス &gt; Dynamics 365 Customer Serviceの管理 &gt; ケース管理 &gt; ケース管理の概要</td><td>2026-05-08</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/create-edit-entities-portal" target="_blank" rel="noopener">Power Apps を使用してテーブルを作成および編集する</a></td><td>Dataverse &gt; テーブルを操作する &gt; テーブルの作成または編集</td><td>2026-01-09</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/types-of-fields" target="_blank" rel="noopener">列の種類</a></td><td>Dataverse &gt; 列に関する作業 &gt; 列の種類</td><td>2026-09-14</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/create-edit-1n-relationships-portal" target="_blank" rel="noopener">Power Apps を使用して一対多または多対一のテーブル リレーションシップを作成および編集する</a></td><td>Dataverse &gt; テーブル リレーションシップに関する作業 &gt; 一対多のテーブル リレーションシップを作成する</td><td>2026-09-14</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/data-platform-create-business-rule" target="_blank" rel="noopener">テーブルに対するビジネスルールを作成する</a></td><td>Dataverse &gt; テーブルを操作する &gt; テーブルのカスタマイズ &gt; ビジネス ルールを作成する</td><td>2026-07-06</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/database-security" target="_blank" rel="noopener">Dataverse のロールに基づくセキュリティ ロール</a></td><td>Power Platform &gt; Power Platform の管理 &gt; セキュリティ &gt; Dataverse のセキュリティ &gt; Dataverse のロールに基づくセキュリティ ロール</td><td>2026-09-10</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/data-platform-import-export" target="_blank" rel="noopener">Excel からデータをインポートして CSV にエクスポートする</a></td><td>Dataverse &gt; テーブルを操作する &gt; テーブル データのインポートとエクスポート &gt; Excelからデータをインポートし、CSV にエクスポートする</td><td>2026-01-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/create-cloud-flow-without-copilot" target="_blank" rel="noopener">Copilot を使用せずに最初のクラウド フローを作成する</a></td><td>クラウド フロー &gt; クラウド フローの作成 &gt; Copilot を使用せずに最初のクラウド フローを作成する</td><td>2025-07-18</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/triggers-introduction" target="_blank" rel="noopener">トリガー</a></td><td>クラウド フロー &gt; クラウド フローのコンポーネント &gt; トリガー</td><td>2026-01-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/run-scheduled-tasks" target="_blank" rel="noopener">スケジュールに従ってクラウド フローを実行する</a></td><td>クラウド フロー &gt; スケジュールされたクラウド フロー &gt; スケジュールに従ってクラウド フローを実行する</td><td>2026-01-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/add-condition" target="_blank" rel="noopener">クラウド フローに条件を追加する</a></td><td>クラウド フロー &gt; やり方 &gt; 条件の追加</td><td>2022-05-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/modern-approvals" target="_blank" rel="noopener">Power Automate での承認ワークフローを作成し、テストします</a></td><td>クラウド フロー &gt; 他のアプリでフローを使用する &gt; 承認にフローを使用する &gt; 単一承認</td><td>2026-08-19</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/sequential-modern-approvals" target="_blank" rel="noopener">Power Automate を使用してシーケンシャル承認を管理する</a></td><td>クラウド フロー &gt; 他のアプリでフローを使用する &gt; 承認にフローを使用する &gt; シーケンシャル承認を管理する</td><td>2025-12-04</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/connectors/office365" target="_blank" rel="noopener">Office 365 Outlook</a></td><td>コネクタのリファレンス &gt; Office 365 Outlook</td><td>2024-03-01</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/fix-flow-failures" target="_blank" rel="noopener">クラウド フローのトラブルシューティング</a></td><td>クラウド フロー &gt; トラブルシューティング &gt; クラウド フローのトラブルシューティング</td><td>2026-01-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/limits-and-config" target="_blank" rel="noopener">自動化フロー、スケジュールされたフロー、インスタント フローの制限事項</a></td><td>クラウド フロー &gt; 制限事項と構成</td><td>2026-07-17</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-bi/fundamentals/desktop-getting-started" target="_blank" rel="noopener">Power BI Desktop を始めよう</a></td><td>概要 &gt; Power BI Desktop の使い始め</td><td>2026-02-18</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-bi/create-reports/desktop-report-view" target="_blank" rel="noopener">Power BI Desktop のレポート ビュー: レポートを作成する</a></td><td>概要 &gt; レポート ビューを使用する</td><td>2026-02-04</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-bi/collaborate-share/service-create-distribute-apps" target="_blank" rel="noopener">Power BI でアプリを発行する</a></td><td>ワークスペースで共同作業する &gt; ワークスペースからアプリを発行する</td><td>2025-12-01</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-bi/connect-data/refresh-scheduled-refresh" target="_blank" rel="noopener">更新スケジュールの構成</a></td><td>データの更新と監視 &gt; スケジュールされた更新を構成する</td><td>2026-02-13</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/set-up-queues-manage-activities-cases" target="_blank" rel="noopener">ケース用の基本キューの作成と管理</a></td><td>Dynamics 365 顧客サービス &gt; Dynamics 365 Customer Serviceの管理 &gt; 統合ルーティングと割り当て &gt; 基本ルーティングを構成する &gt; ケースに対するキューの作成と管理</td><td>2026-05-29</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/automatically-create-update-records" target="_blank" rel="noopener">レコードを自動的に作成または更新する</a></td><td>Dynamics 365 顧客サービス &gt; Dynamics 365 Customer Serviceの管理 &gt; レコードの作成や更新を自動化する &gt; レコードの作成や更新を自動化する</td><td>2026-08-26</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/create-rules-automatically-route-cases" target="_blank" rel="noopener">基本的なルーティング規則セットを使用したサポート案件のルーティング</a></td><td>Dynamics 365 顧客サービス &gt; Dynamics 365 Customer Serviceの管理 &gt; 統合ルーティングと割り当て &gt; 基本ルーティングを構成する &gt; 基本ルールセットを使用してケースをルーティングする</td><td>2026-05-08</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/define-service-level-agreements" target="_blank" rel="noopener">SLA を設定する</a></td><td>Dynamics 365 顧客サービス &gt; Dynamics 365 Customer Serviceの管理 &gt; サービス レベル アグリーメント &gt; サービス レベル アグリーメントを構成する</td><td>2026-08-25</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/administer/set-up-knowledge-management-embedded-knowledge-search" target="_blank" rel="noopener">ナレッジ マネージメントを構成する</a></td><td>Dynamics 365 顧客サービス &gt; Dynamics 365 Customer Serviceの管理 &gt; ナレッジ マネージメント &gt; ナレッジ マネージメントを構成する</td><td>2026-07-20</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/dynamics365/customer-service/use/customer-service-hub-user-guide-create-a-case" target="_blank" rel="noopener">サポート案件に関する作業</a></td><td>Dynamics 365 顧客サービス &gt; Dynamics 365 Customer Serviceを使用する &gt; ケース管理 &gt; サポート案件を作成する</td><td>2026-07-30</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/create-team-flows" target="_blank" rel="noopener">クラウド フローを共有する</a></td><td>クラウド フロー &gt; クラウド フローを管理する &gt; フローを共有する</td><td>2026-08-19</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/analytics-common-data-service" target="_blank" rel="noopener">Microsoft Dataverse分析の表示とダウンロード</a></td><td>Power Platform &gt; Power Platform の管理 &gt; Analytics &gt; Dataverse 分析</td><td>2025-06-02</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/data-platform/create-edit-metadata" target="_blank" rel="noopener">Microsoft Dataverse におけるテーブルとメタデータ</a></td><td>Dataverse &gt; テーブルを操作する &gt; テーブルとメタデータ</td><td>2026-04-17</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/error-checker" target="_blank" rel="noopener">フロー チェッカーでエラーを見つけ、修正する</a></td><td>クラウド フロー &gt; トラブルシューティング &gt; フロー チェッカーでエラーを見つけ、修正する</td><td>2025-03-05</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-bi/connect-data/refresh-data" target="_blank" rel="noopener">Power BI でのデータの更新</a></td><td>データの更新と監視 &gt; データ更新の概要</td><td>2025-09-18</td><td>最新の目次で確認済み</td></tr>
+</table>
+<footer>画面の名称や配置は製品の更新で変わることがあります。各手順の公式ドキュメント（最終更新日付き）を併せて確認してください。<br>
+公式手順の抜粋は Microsoft Learn の該当ページから取得した要約です。正確な内容はリンク先を参照してください。</footer>
+</div></body></html>

@@ -1,0 +1,311 @@
+# =====================================================================
+# 手順テンプレート: Power Automate（クラウド フロー / デスクトップ フロー）
+# =====================================================================
+
+@step CLOUD_FLOW.design
+phase: 1
+sort: 10
+title: 自動化する流れ（トリガーと処理）を書き出す
+doc: power-automate/overview-cloud
+minutes: 30
+body:
+1. 「何が起きたら（トリガー）」「何をするか（アクション）」を箇条書きにする（例: リストに申請が登録されたら → 上長に承認依頼 → 結果をリストに書き戻す → 申請者に通知）。
+2. フローの種類を決める: 自動化したクラウド フロー（イベントで起動）/ インスタント（ボタン・アプリから起動）/ スケジュール（定期実行）。
+3. 使うコネクタが標準かプレミアムかを確認する（コネクタ名の横に「プレミアム」表示がある）。
+check: トリガー・分岐条件・通知先を 1 枚の図で説明できること。
+
+@step CLOUD_FLOW.create
+phase: 2
+sort: 10
+title: クラウド フローを作成する
+doc: power-automate/create-cloud-flow-without-copilot
+minutes: 30
+body:
+1. make.powerautomate.com で対象環境を選び、［作成］>［自動化したクラウド フロー］（または［スケジュール済み］［インスタント］）を選ぶ（ALM を採用する場合はソリューション内で作成）。
+2. フロー名を命名規則に合わせて付け、トリガーを選ぶ。
+3. デザイナーで［+］からアクションを追加し、前のステップの値は「動的なコンテンツ」から選ぶ。
+4. ［保存］してフロー チェッカーでエラー・警告が無いことを確認する。
+check: フロー チェッカーにエラーが無く、［テスト］>［手動］で 1 回成功すること。
+
+@step CLOUD_FLOW.copilot
+phase: 2
+sort: 11
+title: Copilot でフローの下書きを作る
+when: ai=yes
+doc: power-automate/get-started-with-cloud-flows
+minutes: 20
+body:
+1. Power Automate のホームで、作りたいフローを日本語で具体的に入力する（例: 「SharePoint のリストに項目が作成されたら、上長に承認を依頼し、結果をメールで通知する」）。
+2. 提案されたトリガーとアクション、接続先（サイト・リスト・宛先）を確認して修正する。
+3. 下書きを保存したら、以降の手順（条件・エラー処理）で中身を仕上げる。
+check: Copilot の下書きの各アクションの意味を、作成者が説明できること。
+
+@step CLOUD_FLOW.trigger_sharepoint
+phase: 2
+sort: 20
+title: SharePoint リストの登録・更新で起動する
+when: storage=sharepoint
+doc: power-automate/sharepoint-overview
+minutes: 20
+body:
+1. トリガーに「SharePoint - 項目が作成されたとき」（更新も対象なら「項目が作成または変更されたとき」）を選ぶ。
+2. サイトのアドレスとリスト名を選ぶ（ALM を採用する場合は環境変数を使う）。
+3. 更新トリガーを使う場合は、フロー自身の書き戻しで再度起動しないよう、トリガー条件（例: 状態が「申請中」のときだけ）を設定する。
+check: リストに 1 件登録すると、フローの実行履歴に 1 件だけ実行が記録されること。
+
+@step CLOUD_FLOW.trigger_dataverse
+phase: 2
+sort: 21
+title: Dataverse の行の追加・変更で起動する
+when: storage=dataverse
+doc: power-automate/triggers-introduction
+minutes: 20
+body:
+1. トリガーに「Microsoft Dataverse - 行が追加、変更、または削除された場合」を選ぶ。
+2. 変更の種類・テーブル名・スコープ（組織 / 部署 / ユーザー）を指定する。
+3. ［列の選択］で監視する列を絞り、［行のフィルター］で対象行を限定する（不要な起動を防ぐ）。
+check: 対象の行を追加・更新したときだけフローが起動すること。
+
+@step CLOUD_FLOW.schedule
+phase: 2
+sort: 22
+title: 定期実行（スケジュール）を設定する
+doc: power-automate/run-scheduled-tasks
+minutes: 15
+body:
+1. 集計・リマインドなど定期的な処理は「スケジュール済みクラウド フロー」で作る。
+2. 開始日時・繰り返し間隔・タイム ゾーン（(UTC+09:00) 大阪、札幌、東京）を設定する。
+3. 休日を除く場合は、条件で曜日を判定する（dayOfWeek 関数）。
+check: 実行履歴に、設定した時刻（日本時間）で実行が記録されること。
+
+@step CLOUD_FLOW.condition
+phase: 2
+sort: 30
+title: 条件分岐を組み立てる
+doc: power-automate/add-condition
+minutes: 30
+body:
+1. ［条件］アクションを追加し、比較する値（金額・区分など）と演算子・比較値を指定する。
+2. 3 つ以上に分かれる場合は［スイッチ］を使う。
+3. 複雑な計算は「式」（例: add、formatDateTime、if）で書き、変数に入れてから使う。
+check: 分岐の各経路を通るテスト データで、それぞれ期待どおりの処理になること。
+
+@step CLOUD_FLOW.approval
+phase: 3
+sort: 10
+title: 承認を組み込む
+doc: power-automate/modern-approvals
+minutes: 45
+body:
+1. ［承認を開始して待機］アクションを追加し、承認の種類を選ぶ（最初に応答した人で決定 / 全員の承認が必要 / カスタム応答）。
+2. 担当者（承認者）は、固定のメールアドレスではなく、Office 365 ユーザーの「上司の取得」やリストの承認者列から動的に設定する。
+3. タイトル・詳細（Markdown 可）・リンク（アプリやリストの項目 URL）を入れて、承認者が判断しやすくする。
+4. 結果（Approve / Reject）で条件分岐し、リストの状態・承認者コメントを書き戻す。
+check: 承認・却下の両方で、状態が正しく更新され、申請者に結果が届くこと。
+
+@step CLOUD_FLOW.approval_sequential
+phase: 3
+sort: 11
+title: 多段階（順番）承認にする
+when: scale=medium,large
+doc: power-automate/sequential-modern-approvals
+minutes: 30
+body:
+1. 1 段目の承認結果が「承認」の場合だけ、2 段目の［承認を開始して待機］を実行するように条件の中に入れる。
+2. 金額などの条件で段数を変える場合は、スイッチや条件で承認者の組み合わせを切り替える。
+3. 各段の結果・日時・コメントをリストに書き戻す列を用意する。
+check: 1 段目で却下したときに 2 段目の依頼が送られないこと。
+
+@step CLOUD_FLOW.notify_mail
+phase: 3
+sort: 20
+title: メールで通知する
+when: notify=mail,both
+doc: connectors/office365
+minutes: 15
+body:
+1. ［Office 365 Outlook - メールの送信 (V2)］を追加し、宛先・件名・本文を設定する。
+2. 本文には申請内容の要点と、アプリまたはリスト項目へのリンクを入れる。
+3. 共有メールボックスから送る場合は「共有メールボックスからメールを送信する」を使う（送信権限が必要）。
+check: 受信者にメールが届き、リンクから該当データを開けること。
+
+@step CLOUD_FLOW.notify_teams
+phase: 3
+sort: 21
+title: Teams に通知する
+when: notify=teams,both
+doc: power-automate/teams/send-a-message-in-teams
+minutes: 20
+body:
+1. ［Microsoft Teams - チャットまたはチャネルでメッセージを投稿する］を追加し、投稿者（フロー ボット / ユーザー）と投稿先（チャット / チャネル）を選ぶ。
+2. 見やすくしたい場合はアダプティブ カードで投稿する。
+3. 承認は Teams の「承認」アプリにも表示されるため、承認者に Teams での応答方法を案内する。
+check: 投稿先にメッセージが表示され、リンクから該当データを開けること。
+
+@step CLOUD_FLOW.error
+phase: 3
+sort: 30
+title: エラー時の動作（再試行・通知）を設定する
+doc: power-automate/fix-flow-failures
+minutes: 30
+body:
+1. 主処理を［スコープ］にまとめ、その後ろに「スコープが失敗した場合」に実行する別のスコープ（［実行条件の構成］で「失敗」「タイムアウト」を選択）を置く。
+2. 失敗時は管理者に通知し、リストの状態を「エラー」に更新する。
+3. 外部サービスの一時的な失敗に備え、アクションの設定で再試行ポリシーを確認する。
+check: わざとエラーを起こしたとき、管理者に通知が届くこと。
+
+@step CLOUD_FLOW.onprem
+phase: 3
+sort: 40
+title: ゲートウェイ経由で社内システムに接続する
+when: onprem=yes
+doc: power-automate/gateway-manage
+minutes: 30
+body:
+1. SQL Server・ファイル システムなどのアクションで接続を作るとき、［オンプレミス データ ゲートウェイを使用して接続］を選ぶ。
+2. 管理者が登録したゲートウェイを選び、接続先の認証情報を入力する。
+3. ゲートウェイを使うアクションはプレミアムなので、フロー所有者の Premium ライセンスを確認する。
+check: フローから社内システムのデータを取得・更新できること。
+
+@step CLOUD_FLOW.limits
+phase: 3
+sort: 50
+title: 実行回数・件数の制限を確認する
+when: scale=medium,large
+doc: power-automate/limits-and-config
+minutes: 20
+body:
+1. 1 日あたりの Power Platform 要求数（ライセンスごとの上限）と、フロー 1 回あたりの処理件数を見積もる。
+2. 「すべての項目を取得」の件数上限・ページングの設定を確認する。
+3. 大量処理はスケジュールを分散させる、フィルター クエリで対象を絞る、などで要求数を減らす。
+check: 想定件数でテストしたとき、制限による失敗・遅延が起きないこと。
+
+@step CLOUD_FLOW.share
+phase: 4
+sort: 30
+title: フローを共有し、所有者を複数にする
+doc: power-automate/create-team-flows
+minutes: 15
+body:
+1. フローの詳細画面で［所有者］に共同所有者（個人またはグループ）を追加する。
+2. インスタント フローを利用者が実行する場合は［実行のみのユーザー］を設定し、接続を誰のものにするか（実行者 / 固定の接続）を決める。
+3. サービス アカウント（業務専用アカウント）で接続を作ると、担当者の異動の影響を受けにくい。
+check: 共同所有者のアカウントでフローを開き、実行履歴を確認できること。
+
+@step CLOUD_FLOW.monitor
+phase: 5
+sort: 10
+title: 実行履歴と失敗を監視する
+doc: power-automate/error-checker
+minutes: 20
+body:
+1. フローの詳細画面で 28 日間の実行履歴を確認し、失敗した実行の原因を確認する。
+2. 失敗が続くとフローが自動で無効になる場合があるため、所有者への通知メールを見落とさない。
+3. 接続の有効期限切れ（パスワード変更など）に備え、接続の状態を定期的に確認する。
+check: 過去 1 か月の失敗が 0 件、または原因と対応が記録されていること。
+
+# =====================================================================
+# デスクトップ フロー（RPA）
+# =====================================================================
+
+@step DESKTOP_FLOW.select
+phase: 1
+sort: 10
+title: RPA 化する作業を選び、操作手順を記録する
+doc: power-automate/desktop-flows/introduction
+minutes: 60
+body:
+1. 対象作業の条件を確認する: 手順が決まっている / 繰り返し回数が多い / 入力元のデータが電子化されている。
+2. 実際の操作を画面録画し、クリック・入力・待ち時間・例外（エラー画面）を手順書に起こす。
+3. API やコネクタ（クラウド フロー）で代替できないかを先に検討する（RPA は画面変更に弱い）。
+check: 操作手順書に、正常時と例外時の画面・操作がすべて書かれていること。
+
+@step DESKTOP_FLOW.install
+phase: 1
+sort: 20
+title: Power Automate for desktop をインストールする
+doc: power-automate/desktop-flows/install
+minutes: 30
+body:
+1. 実行する PC に Power Automate for desktop をインストールする（Windows 11 には標準で入っている場合がある）。
+2. 組織アカウントでサインインし、使用する環境を選ぶ。
+3. ブラウザー操作をする場合は、Edge / Chrome の Power Automate 拡張機能をインストールして有効にする。
+check: Power Automate for desktop のコンソールで、対象環境のフロー一覧が表示されること。
+
+@step DESKTOP_FLOW.create
+phase: 2
+sort: 10
+title: デスクトップ フローを作成する
+doc: power-automate/desktop-flows/create-flow
+minutes: 120
+body:
+1. コンソールの［新しいフロー］でフローを作り、デザイナーを開く。
+2. 左のアクション一覧から「アプリケーションの実行」「ウィンドウの UI 要素をクリック」「ウィンドウ内のテキスト フィールドに入力する」「Excel ワークシートから読み取る」などをドラッグして並べる。
+3. 画面の要素は［UI 要素の追加］で取得し、名前を分かりやすく付ける。
+4. 繰り返し処理は Loop / For each、待ち時間は「ウィンドウを待機」「UI 要素を待機」を使う（固定秒数の待機は避ける）。
+check: デザイナーの［実行］で、テスト データ 3 件分の処理が最後まで完了すること。
+
+@step DESKTOP_FLOW.error
+phase: 2
+sort: 20
+title: エラー処理とログ出力を組み込む
+doc: power-automate/desktop-flows/run-desktop-flows-best-practices
+minutes: 60
+body:
+1. 各アクションの［エラー発生時］で、再試行・既定値で続行・ラベルへの移動を設定する。
+2. 処理結果（成功・失敗・理由）を Excel や CSV に書き出し、後から確認できるようにする。
+3. 途中で失敗したときに、どこから再開するか（処理済みフラグなど）を決めておく。
+check: わざと失敗させたデータで、ログに理由が残り、次のデータの処理に進むこと。
+
+@step DESKTOP_FLOW.machine
+phase: 3
+sort: 10
+title: 実行用コンピューターを登録する
+when: license=premium,unknown
+doc: power-automate/desktop-flows/manage-machines
+minutes: 30
+body:
+1. 実行 PC で Power Automate マシン ランタイムを開き、組織アカウントでサインインして対象環境に登録する。
+2. make.powerautomate.com の［監視］>［コンピューター］に、登録した PC が表示されることを確認する。
+3. 複数台で負荷分散する場合はコンピューター グループを作る。
+4. 無人実行（非アテンド型）では、実行時にサインインする Windows アカウントを用意する（画面がロックされていない状態が前提）。
+check: コンピューターの状態が「接続済み」になっていること。
+
+@step DESKTOP_FLOW.connect
+phase: 3
+sort: 20
+title: クラウド フローからデスクトップ フローを起動する
+when: license=premium,unknown
+doc: power-automate/desktop-flows/trigger-desktop-flows
+minutes: 30
+body:
+1. クラウド フローに［デスクトップ フロー - Power Automate for desktop で構築したフローを実行する］アクションを追加する。
+2. 接続で登録済みのコンピューター（またはグループ）と Windows の資格情報を指定する。
+3. 実行モード（アテンド型 / 非アテンド型）を選び、入力変数を渡す。
+4. スケジュールやリスト登録をトリガーにして、決まった時刻・条件で起動する。
+check: クラウド フローの実行で、PC 上のデスクトップ フローが起動し、結果（出力変数）が返ること。
+
+@step DESKTOP_FLOW.attended
+phase: 3
+sort: 21
+title: 利用者が手元で起動する運用にする
+when: license=m365
+doc: power-automate/desktop-flows/run-desktop-flows-url-shortcuts
+minutes: 15
+body:
+1. Microsoft 365 付属の範囲では、利用者が自分の PC で Power Automate for desktop からフローを起動する（アテンド型）。
+2. デスクトップ ショートカットや URL から起動できるようにすると、操作が簡単になる。
+3. クラウドからの自動起動・スケジュール実行が必要になったら、Premium ライセンスを検討する。
+check: 利用者がショートカットからフローを起動し、完了まで見届けられること。
+
+@step DESKTOP_FLOW.monitor
+phase: 5
+sort: 10
+title: 実行状況と画面変更を監視する
+doc: power-automate/desktop-flows/monitor-desktop-flow-runs
+minutes: 20
+body:
+1. ［監視］>［デスクトップ フローの実行］で、失敗した実行と原因を確認する。
+2. 対象システムの画面変更・バージョンアップの予定を情報システム部門と共有し、事前にフローを確認する。
+3. 実行 PC の Windows 更新・パスワード変更で止まらないよう、保守の手順を決める。
+check: 過去 1 か月の失敗が 0 件、または原因と対応が記録されていること。

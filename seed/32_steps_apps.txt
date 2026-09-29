@@ -1,0 +1,366 @@
+# =====================================================================
+# 手順テンプレート: アプリ（キャンバス / モデル駆動型 / Power Pages）
+# =====================================================================
+
+@step CANVAS_APP.overview
+phase: 1
+sort: 10
+title: キャンバス アプリの画面構成を決める
+doc: power-apps/maker/canvas-apps/getting-started
+minutes: 40
+body:
+1. 画面の一覧を決める（例: 一覧画面 → 詳細画面 → 入力・編集画面 の 3 画面が基本形）。
+2. 画面ごとに、表示する項目・ボタン・遷移先を紙やホワイトボードに描く。
+3. 利用者の端末に合わせて形式を決める（PC 中心ならタブレット形式、スマホ中心ならスマートフォン形式）。
+check: 画面遷移図と各画面の項目一覧ができていること。
+
+@step CANVAS_APP.from_sharepoint
+phase: 2
+sort: 10
+title: SharePoint リストからアプリを作成する
+when: storage=sharepoint
+doc: power-apps/maker/canvas-apps/app-from-sharepoint
+minutes: 30
+body:
+1. make.powerapps.com で対象環境を選び、［作成］>［SharePoint］（または［キャンバス アプリを作成］でデータから開始）を選ぶ。
+2. SharePoint の接続を作成し、サイト URL と対象リストを指定する。
+3. 一覧・詳細・編集の 3 画面が自動生成されるので、まずはこのまま保存して動作を確認する。
+4. アプリ名は命名規則に合わせる（例: 総務-備品貸出-申請アプリ）。
+check: 自動生成されたアプリで、リストのデータが一覧に表示され、新規登録・編集が保存できること。
+
+@step CANVAS_APP.from_dataverse
+phase: 2
+sort: 11
+title: Dataverse のテーブルからアプリを作成する
+when: storage=dataverse
+doc: power-apps/maker/canvas-apps/data-platform-create-app-scratch
+minutes: 30
+body:
+1. make.powerapps.com（ALM を採用する場合はソリューション内）で［新規］>［アプリ］>［キャンバス］を選ぶ。
+2. 空白のアプリを作り、左の［データ］>［データの追加］で作成したテーブルを追加する。
+3. ギャラリー（一覧）とフォーム（編集）を配置して、データ ソースにテーブルを指定する。
+check: テーブルの行が一覧に表示され、フォームから新規作成・更新ができること。
+
+@step CANVAS_APP.from_excel
+phase: 2
+sort: 12
+title: Excel のテーブルに接続する
+when: storage=excel
+doc: power-apps/maker/canvas-apps/connections-list
+minutes: 30
+body:
+1. Excel ブックを OneDrive for Business か SharePoint のドキュメント ライブラリに置き、データ範囲を「テーブルとして書式設定」する。
+2. 空白のアプリを作り、［データの追加］>［Excel Online (Business)］でブックとテーブルを選ぶ。
+3. ブックを開いたまま編集すると競合が起きるため、アプリ公開後は Excel を直接編集しない運用にする。
+check: アプリから追加した行が Excel のテーブルに反映されていること。
+
+@step CANVAS_APP.from_sql
+phase: 2
+sort: 13
+title: SQL Server のテーブルに接続する
+when: storage=sql
+doc: power-apps/maker/canvas-apps/connections-list
+minutes: 40
+body:
+1. 接続先が社内の SQL Server なら、先にオンプレミス データ ゲートウェイを用意する（Azure SQL Database なら不要）。
+2. 空白のアプリで［データの追加］>［SQL Server］を選び、認証方式（Microsoft Entra ID 統合 / SQL Server 認証）とゲートウェイを指定する。
+3. テーブルには主キーが必要（主キーが無いと更新できない）。
+4. 検索・絞り込みは SQL Server に委任できる関数で書く。
+check: アプリから更新した行が SQL Server 側で確認できること。
+
+@step CANVAS_APP.gallery
+phase: 2
+sort: 20
+title: 一覧画面（ギャラリー）を整える
+doc: power-apps/maker/canvas-apps/add-gallery
+minutes: 45
+body:
+1. ギャラリーに表示する項目を、タイトル・状態・日付など 3〜4 項目に絞る。
+2. 画面上部に検索ボックスと状態の絞り込み（ドロップダウン）を置き、ギャラリーの Items を Filter / Search / SortByColumns で組み立てる。
+3. 状態によって色やアイコンを変えると、一覧で状況がわかる。
+4. 数式に委任の警告（青い下線・黄色の三角）が出ていないか確認する。
+check: 絞り込み・検索・並べ替えが期待どおりに動き、委任の警告が無いこと。
+
+@step CANVAS_APP.form
+phase: 2
+sort: 30
+title: 入力画面（フォーム）を整える
+doc: power-apps/maker/canvas-apps/working-with-forms
+minutes: 45
+body:
+1. 編集フォームに表示する項目と順序を決め、不要な項目（作成者・更新日時など）を外す。
+2. 必須項目・入力規則（桁数・範囲）はフォームのカードで設定し、エラー表示を分かりやすくする。
+3. 保存ボタンの OnSelect に SubmitForm(フォーム名) を書き、OnSuccess で一覧画面に戻る・完了メッセージ（Notify）を出す。
+4. 既定値（申請者 = 自分、申請日 = 今日）を Default プロパティで設定する。
+check: 必須を空にするとエラーが出ること、保存後に一覧へ戻り追加した行が表示されること。
+
+@step CANVAS_APP.copilot
+phase: 2
+sort: 35
+title: Copilot で画面・数式の作成を補助する
+when: ai=yes
+doc: power-apps/maker/canvas-apps/ai-formulas-formulabar
+minutes: 20
+body:
+1. アプリ作成の開始画面で、作りたいアプリを日本語で説明して Copilot にテーブルと画面の案を作らせる（データの保存先が Dataverse の場合）。
+2. 数式バーの Copilot で「この数式を説明して」「状態が申請中の行だけに絞る数式」などを指示し、提案を確認してから採用する。
+3. 生成された数式に委任の警告が無いか必ず確認する。
+check: Copilot の提案を採用した箇所を、作成者が自分の言葉で説明できること。
+
+@step CANVAS_APP.mobile
+phase: 2
+sort: 40
+title: スマートフォンで使いやすい画面にする
+when: device=mobile,both
+doc: power-apps/maker/canvas-apps/build-responsive-apps
+minutes: 60
+body:
+1. PC とスマホの両方で使う場合は、［設定］>［表示］で［画面に合わせる］をオフにし、コンテナー（縦・横）を使ったレスポンシブ レイアウトにする。
+2. ボタン・入力欄は指で押しやすい大きさ（高さ 40 以上）にし、1 画面の項目数を減らす。
+3. 写真を撮る業務はカメラ／画像の追加コントロール、場所を記録する業務は Location 関数を使う。
+4. Power Apps モバイル アプリ（iOS / Android）で実機確認する。
+check: 実際のスマートフォンで、片手で入力から保存まで操作できること。
+
+@step CANVAS_APP.flow
+phase: 3
+sort: 10
+title: アプリからフローを呼び出す
+when: feature=CLOUD_FLOW
+doc: power-apps/maker/canvas-apps/working-with-flows
+minutes: 30
+body:
+1. Power Apps Studio の左ナビ［Power Automate］>［フローの追加］で、Power Apps トリガーのフローを作成または追加する。
+2. ボタンの OnSelect で「フロー名.Run(引数)」を呼び出し、戻り値を画面に表示する。
+3. リストへの登録をトリガーにしたフロー（自動化フロー）で済む場合は、アプリから呼ぶ必要はない。
+check: ボタンを押すとフローの実行履歴に 1 件追加され、期待した処理が行われること。
+
+@step CANVAS_APP.publish
+phase: 4
+sort: 20
+title: アプリを保存・発行する
+doc: power-apps/maker/canvas-apps/save-publish-app
+minutes: 15
+body:
+1. ［保存］の横の［バージョン メモ］に変更内容を書いて保存する。
+2. ［発行］で利用者に公開する（保存しただけでは利用者側に反映されない）。
+3. 問題があれば［詳細］>［バージョン］から以前のバージョンに戻せる。
+check: 利用者のアカウントでアプリを開き、最新の変更が反映されていること。
+
+@step CANVAS_APP.share
+phase: 4
+sort: 30
+title: 利用者にアプリを共有する
+doc: power-apps/maker/canvas-apps/share-app
+minutes: 20
+body:
+1. アプリの［共有］で、利用者のセキュリティ グループ（個人ではなくグループ推奨）を追加する。
+2. 共同で保守する人は「共同所有者」として追加する。
+3. データ ソースのアクセス権（SharePoint サイト・Dataverse のセキュリティ ロール）は別途必要なので、共有画面の案内に従って付与する。
+4. Teams で使う場合は、アプリの［Teams に追加］でチャネルのタブやアプリとして追加する。
+check: 利用者のアカウントでアプリを開き、データの表示と保存ができること。
+
+@step CANVAS_APP.share_guest
+phase: 4
+sort: 31
+title: ゲストにアプリを共有する
+when: users=guest
+doc: power-apps/maker/canvas-apps/share-app-guests
+minutes: 20
+body:
+1. Entra ID でゲストを招待し、ゲストが SharePoint サイト等のデータにアクセスできるようにする。
+2. アプリの共有画面でゲストを追加する（Dataverse を使うアプリはゲストにもライセンスが必要）。
+3. ゲストにはアプリの Web リンク（テナント ID 付き）を案内する。
+check: ゲストのアカウントでアプリを開けること。
+
+@step CANVAS_APP.test
+phase: 4
+sort: 40
+title: 利用者の立場で動作を確認する
+doc: power-apps/maker/canvas-apps/test-studio
+minutes: 60
+body:
+1. 作成者とは別の利用者アカウントで、一覧・登録・編集・削除（許可している場合）を確認する。
+2. 繰り返し確認する操作は Test Studio でテストケースとして記録すると、改修後の確認が楽になる。
+3. モニター（Monitor）で遅い処理・エラーを確認し、画面表示時の読み込み（OnStart / OnVisible）を減らす。
+check: 利用者アカウントで主要な操作がすべて成功し、表示に 3 秒以上かかる画面が無いこと。
+
+@step CANVAS_APP.maintain
+phase: 5
+sort: 10
+title: 改修と所有者を管理する
+doc: power-apps/maker/canvas-apps/restore-an-app
+minutes: 20
+body:
+1. 改修は新しいバージョンとして保存し、利用者に影響がないことを確認してから発行する。
+2. 作成者の異動時は、管理センターからアプリの所有者を変更する（共同所有者を置いておくと移行が簡単）。
+3. 使われなくなったアプリは削除し、台帳を更新する。
+check: アプリの所有者・共同所有者が現在の担当者になっていること。
+
+# =====================================================================
+# モデル駆動型アプリ
+# =====================================================================
+
+@step MODEL_APP.overview
+phase: 1
+sort: 10
+title: モデル駆動型アプリで作る範囲を決める
+doc: power-apps/maker/model-driven-apps/model-driven-app-overview
+minutes: 30
+body:
+1. 使うテーブル（自作テーブル・標準テーブル）と、利用者の役割（入力者・管理者）を整理する。
+2. 画面はテーブルごとの「ビュー（一覧）」と「フォーム（詳細）」で構成されることを関係者と確認する。
+3. 状態遷移（受付→対応中→完了など）がある業務は、ビジネス プロセス フローの利用を検討する。
+check: アプリに含めるテーブルとビュー・フォームの一覧ができていること。
+
+@step MODEL_APP.create
+phase: 2
+sort: 10
+title: モデル駆動型アプリを作成する
+doc: power-apps/maker/model-driven-apps/create-model-driven-app
+minutes: 30
+body:
+1. make.powerapps.com（ALM を採用する場合はソリューション内）で［新規］>［アプリ］>［モデル駆動型］を選び、名前を付けて作成する。
+2. アプリ デザイナーの［ページ］>［新規］>［Dataverse テーブル］で使うテーブルを追加する。
+3. ナビゲーション（サイト マップ）で、グループ・表示順を業務の流れに合わせる。
+4. ［保存］>［発行］する。
+check: ［再生］でアプリを開き、左のナビゲーションから各テーブルの一覧を開けること。
+
+@step MODEL_APP.views
+phase: 2
+sort: 20
+title: 一覧（ビュー）を作る
+doc: power-apps/maker/model-driven-apps/create-edit-views
+minutes: 40
+body:
+1. テーブルの［ビュー］で、既定の「アクティブな○○」ビューに業務で使う列を追加し、列幅・並び順を調整する。
+2. 「自分の担当」「今月期限」など、フィルター条件付きのビューを追加する。
+3. アプリ デザイナーで、アプリに含めるビューを選ぶ。
+check: ビューを切り替えると、条件どおりの行だけが表示されること。
+
+@step MODEL_APP.forms
+phase: 2
+sort: 30
+title: 入力画面（フォーム）を作る
+doc: power-apps/maker/model-driven-apps/create-and-edit-a-model-driven-form
+minutes: 60
+body:
+1. テーブルの［フォーム］でメイン フォームを開き、タブ・セクションに列を配置する。
+2. よく使う項目を上に、参照用の項目を下や別タブに置く。
+3. 子テーブル（明細など）はサブグリッドとして配置する。
+4. 素早く登録したい場合は簡易作成フォームも用意する。
+check: フォームから新規登録・更新ができ、サブグリッドに関連データが表示されること。
+
+@step MODEL_APP.bpf
+phase: 3
+sort: 10
+title: 業務の段階をビジネス プロセス フローで表す
+doc: power-automate/create-business-process-flow
+minutes: 45
+body:
+1. Power Automate（またはソリューション）で［新規］>［ビジネス プロセス フロー］を作り、対象テーブルを選ぶ。
+2. ステージ（受付・対応・承認・完了など）と、各ステージで入力を求める列（データ ステップ）を定義する。
+3. 条件によってステージを分岐させる場合は条件を追加する。
+4. 有効化し、セキュリティ ロールごとに使えるようにする。
+check: フォーム上部にステージが表示され、必須項目を入力しないと次へ進めないこと。
+
+@step MODEL_APP.dashboard
+phase: 3
+sort: 20
+title: ダッシュボードで状況を見える化する
+doc: power-apps/maker/model-driven-apps/create-edit-dashboards
+minutes: 30
+body:
+1. アプリ デザイナーで［新規］>［ダッシュボード］を追加し、グラフ・ビューを配置する。
+2. 状態別件数・担当者別件数など、管理者が毎日見る指標を載せる。
+3. 高度な分析が必要なら Power BI のレポートを埋め込む。
+check: ダッシュボードの数値が、ビューの件数と一致すること。
+
+@step MODEL_APP.share
+phase: 4
+sort: 30
+title: アプリを共有する
+doc: power-apps/maker/model-driven-apps/share-model-driven-app
+minutes: 20
+body:
+1. アプリの［共有］で、利用者（またはグループ チーム）と割り当てるセキュリティ ロールを指定する。
+2. セキュリティ ロールにアプリ自体へのアクセス（アプリの関連付け）が含まれているか確認する。
+3. 利用者に Premium ライセンスが割り当たっていることを確認する。
+check: 利用者のアカウントでアプリを開き、権限どおりにデータが表示・編集できること。
+
+# =====================================================================
+# Power Pages
+# =====================================================================
+
+@step POWER_PAGES.plan
+phase: 1
+sort: 10
+title: 公開サイトの目的・訪問者・公開範囲を決める
+doc: power-pages/introduction
+minutes: 40
+body:
+1. 誰がサイトを使うか（匿名の一般利用者 / 会員登録した顧客 / 取引先）と、それぞれにできることを決める。
+2. 入力してもらうデータと、社内で処理するデータ（Dataverse のテーブル）を整理する。
+3. 個人情報を扱う場合は、保持期間・同意取得・問い合わせ窓口を先に決める。
+check: 訪問者の種類ごとに「見られる・入力できる」範囲の表ができていること。
+
+@step POWER_PAGES.create
+phase: 2
+sort: 10
+title: サイトを作成する
+doc: power-pages/getting-started/create-manage
+minutes: 30
+body:
+1. Power Pages（https://make.powerpages.microsoft.com）を開き、対象環境を選んで［サイトを作成］を選ぶ。
+2. テンプレート（空白・申込受付など）を選び、サイト名と Web アドレス（*.powerappsportals.com）を決める。
+3. 作成完了まで待ち、デザイン スタジオでページ・スタイル・ナビゲーションを編集する。
+check: サイトのプレビューを開き、トップページが表示されること。
+
+@step POWER_PAGES.form
+phase: 2
+sort: 20
+title: 申込・入力フォームを追加する
+doc: power-pages/getting-started/add-form
+minutes: 45
+body:
+1. デザイン スタジオでページを追加し、［フォーム］コンポーネントを配置する。
+2. 保存先のテーブルと、使用するフォーム（Dataverse のメイン フォーム）を選ぶ。
+3. 入力後の動作（完了ページへ移動・メッセージ表示）を設定する。
+4. 手順が多い申込は、マルチステップ フォームにする。
+check: プレビューで送信したデータが Dataverse のテーブルに登録されること。
+
+@step POWER_PAGES.auth
+phase: 3
+sort: 10
+title: サインイン（認証）を設定する
+doc: power-pages/security/authentication/configure-site
+minutes: 45
+body:
+1. ［セキュリティ］ワークスペースの［ID プロバイダー］で、使うサインイン方法（Microsoft Entra 外部 ID・ローカル アカウント・Google 等）を選んで設定する。
+2. 会員登録を受け付けるか、招待制にするかを決める。
+3. 匿名で使えるページと、サインインが必要なページを分ける。
+check: テスト用アカウントでサインイン・サインアウトができること。
+
+@step POWER_PAGES.permission
+phase: 3
+sort: 20
+title: Web ロールとテーブルのアクセス許可を設定する
+doc: power-pages/security/table-permissions
+minutes: 60
+body:
+1. ［セキュリティ］>［Web ロール］で訪問者の種類ごとのロールを作る（既定で「匿名ユーザー」「認証済みユーザー」がある）。
+2. ［テーブルのアクセス許可］で、テーブルごとに読み取り・作成・更新の範囲（グローバル / 連絡先 / 取引先企業 / 自分のみ）を設定し、Web ロールに割り当てる。
+3. 他人の申込が見えないよう、一覧は「連絡先（自分）」範囲にする。
+check: 別アカウントでサインインしたとき、他人のデータが一覧に出ないこと。
+
+@step POWER_PAGES.golive
+phase: 4
+sort: 30
+title: 公開前チェックを行い本番公開する
+doc: power-pages/go-live/checklist
+minutes: 60
+body:
+1. 公式の「ライブ移行チェックリスト」に沿って、セキュリティ（テーブル権限・匿名アクセス）、パフォーマンス、独自ドメイン、SSL を確認する。
+2. サイト チェッカーを実行し、指摘を解消する。
+3. サイトの表示方法を「非公開」から「公開」に切り替える。
+4. 訪問者数に見合うライセンス（キャパシティ）を割り当てる。
+check: 社外ネットワークからサイトにアクセスでき、フォーム送信まで完了すること。

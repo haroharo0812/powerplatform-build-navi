@@ -1,0 +1,301 @@
+# =====================================================================
+# 手順テンプレート: Dynamics 365（Sales / Customer Service / Field Service / Business Central）
+# =====================================================================
+
+@step D365_SALES.trial
+phase: 1
+sort: 10
+title: 試用版または本番環境に Sales を用意する
+doc: dynamics365/sales/sign-up-for-sales-trial
+minutes: 30
+body:
+1. 検証段階では 30 日間の試用版にサインアップし、サンプル データで操作感を確認する。
+2. 本番では、Dynamics 365 Sales のライセンスを購入し、Dataverse を有効にした環境にアプリをインストールする（管理センターの［Dynamics 365 アプリ］）。
+3. 試用版で作った設定は本番へ自動では移らないため、設定内容を記録しておく。
+check: Sales Hub アプリを開き、リード・営業案件の一覧が表示されること。
+
+@step D365_SALES.install
+phase: 1
+sort: 20
+title: Sales アプリのインストール内容を確認する
+doc: dynamics365/sales/install-overview
+minutes: 20
+body:
+1. インストールされたアプリ（Sales Hub / Sales Professional）と、使える機能の範囲をライセンスの種類と照らし合わせる。
+2. 言語（日本語）と通貨（JPY）、会計年度の設定を確認する。
+check: 管理者設定（アプリの設定）が開け、組織の基本設定が日本向けになっていること。
+
+@step D365_SALES.security
+phase: 2
+sort: 10
+title: 営業組織とセキュリティ ロールを設定する
+doc: dynamics365/sales/security-roles-for-sales
+minutes: 45
+body:
+1. 部署（営業部・営業 1 課など）を作り、利用者を所属させる。
+2. 定義済みロール（営業担当者・営業マネージャー）を割り当て、必要ならコピーして権限を調整する。
+3. 担当地域（テリトリー）で案件を分ける場合は、営業担当地域を設定する。
+check: 営業担当者のアカウントで、自分と自部署の案件だけが見える（または全社が見える）ことを確認できること。
+
+@step D365_SALES.catalog
+phase: 2
+sort: 20
+title: 製品カタログと価格表を設定する
+doc: dynamics365/sales/set-up-product-catalog-walkthrough
+minutes: 60
+body:
+1. 単位グループ（個・台・式など）を作る。
+2. 製品（または製品ファミリ）を登録し、既定の単位と価格表を設定する。
+3. 価格表（標準価格・代理店価格など）を作り、製品ごとの価格を登録して公開する。
+check: 営業案件の製品明細で、登録した製品と価格が選べること。
+
+@step D365_SALES.process
+phase: 2
+sort: 30
+title: 営業プロセス（ステージ）を自社に合わせる
+doc: dynamics365/sales/customize-business-process-flows
+minutes: 60
+body:
+1. 標準のビジネス プロセス フロー（リード→営業案件の「見込み評価・育成・提案・成約」）を確認する。
+2. 自社の商談の段階と、各段階で必ず入力する項目（予算・決裁者・導入時期 など）に合わせてステージとデータ ステップを変更する。
+3. 失注理由・受注確度の選択肢を自社の分類に合わせる。
+check: 営業案件フォーム上部のステージが自社の段階どおりに表示されること。
+
+@step D365_SALES.lead
+phase: 3
+sort: 10
+title: リードを登録し、営業案件に変換する流れを確認する
+doc: dynamics365/sales/qualify-lead-convert-opportunity-sales
+minutes: 30
+body:
+1. リードを登録（展示会・Web 問い合わせ・名刺など）し、担当者を割り当てる。
+2. 見込みありと判断したら［見込みあり］を選び、取引先企業・取引先担当者・営業案件を作成する。
+3. 重複検出ルールが有効になっていることを確認する（同じ会社・メールアドレスの重複登録を防ぐ）。
+check: 見込みありにしたリードから、営業案件と取引先が自動作成されること。
+
+@step D365_SALES.opportunity
+phase: 3
+sort: 20
+title: 営業案件とパイプラインを管理する
+doc: dynamics365/sales/create-edit-opportunity-sales
+minutes: 30
+body:
+1. 営業案件に見込み売上・受注予定日・確度・製品明細を入力する。
+2. 見積を作成して PDF で出力し、顧客に送付する。
+3. パイプライン グラフ・ダッシュボードで、段階別の金額と件数を確認する。
+check: ダッシュボードのパイプラインの合計が、営業案件一覧の合計と一致すること。
+
+@step D365_SALES.migrate
+phase: 4
+sort: 10
+title: 既存の顧客データを移行する
+doc: power-apps/maker/data-platform/data-platform-import-export
+minutes: 120
+body:
+1. 取引先企業 → 取引先担当者 → 営業案件 の順で、参照関係を保ったまま取り込む。
+2. 既存 Excel・名刺管理ツールのデータは、項目の対応表を作ってから整形する。
+3. 取り込み後に重複検出ジョブを実行し、重複を統合する。
+check: 移行前後で件数・主要項目の値が一致していること。
+
+@step D365_CS.plan
+phase: 1
+sort: 10
+title: 問い合わせ受付の窓口と分類を決める
+doc: dynamics365/customer-service/administer/overview-cases
+minutes: 45
+body:
+1. 受付チャネル（メール・電話・Web フォーム）と、それぞれの受付担当を決める。
+2. 問い合わせの分類（製品・種類・優先度）と、ケースの状態（新規・対応中・保留・解決）を決める。
+3. 対応期限（SLA）の基準（例: 優先度「高」は 4 時間以内に初回回答）を決める。
+check: 分類・状態・SLA の一覧表ができていること。
+
+@step D365_CS.queue
+phase: 2
+sort: 10
+title: キューを作成し、担当チームを割り当てる
+doc: dynamics365/customer-service/administer/set-up-queues-manage-activities-cases
+minutes: 30
+body:
+1. Customer Service 管理センターで［キュー］を開き、窓口ごと（例: 製品 A 窓口・請求窓口）にキューを作る。
+2. キューのメンバー（担当チーム）を追加する。
+3. 窓口のメール アドレスをキューに関連付ける。
+check: キューの一覧に作成したキューが表示され、メンバーがケースを取得できること。
+
+@step D365_CS.email
+phase: 2
+sort: 20
+title: メールからケースを自動作成する
+doc: dynamics365/customer-service/administer/automatically-create-update-records
+minutes: 45
+body:
+1. サーバー側同期で窓口のメールボックスを Dataverse に接続し、メールボックスの承認とテストを行う。
+2. レコードの自動作成と更新のルールで、受信メールからケースを作成する条件（差出人が既存の顧客か など）を設定する。
+3. 同じ件名の返信は既存ケースに関連付けるよう設定する。
+check: 窓口アドレスにテスト メールを送ると、ケースが作成されてキューに入ること。
+
+@step D365_CS.routing
+phase: 3
+sort: 10
+title: ケースの振り分け（ルーティング）を設定する
+doc: dynamics365/customer-service/administer/create-rules-automatically-route-cases
+minutes: 45
+body:
+1. 小規模なら基本ルーティング（ルール セット）で、分類・優先度に応じてキューに振り分ける。
+2. 担当者のスキル・稼働状況で自動割り当てしたい場合は、統合ルーティングを有効にして設定する。
+3. 振り分けルールの優先順位と、どのルールにも当たらない場合の既定キューを決める。
+check: 分類の異なるテスト ケースが、それぞれ正しいキューに入ること。
+
+@step D365_CS.sla
+phase: 3
+sort: 20
+title: SLA（対応期限）を設定する
+doc: dynamics365/customer-service/administer/define-service-level-agreements
+minutes: 45
+body:
+1. 営業時間（稼働日・休日）を設定する。
+2. SLA を作成し、優先度ごとに初回回答・解決の期限（KPI）と、警告・違反時のアクションを設定する。
+3. SLA を既定にするか、条件（顧客の契約）で適用する。
+check: テスト ケースの画面に期限のタイマーが表示され、期限切れで警告が出ること。
+
+@step D365_CS.knowledge
+phase: 3
+sort: 30
+title: ナレッジ記事を整備する
+doc: dynamics365/customer-service/administer/set-up-knowledge-management-embedded-knowledge-search
+minutes: 45
+body:
+1. ナレッジ管理を有効にし、ケース フォームにナレッジ検索を表示する。
+2. よくある問い合わせの回答を記事として登録し、レビュー → 公開の手順を決める。
+3. 解決したケースから記事を作る運用にする。
+check: ケース画面のナレッジ検索で、関連する記事が表示されること。
+
+@step D365_CS.agent
+phase: 4
+sort: 10
+title: 担当者がケースを処理する手順を確認する
+doc: dynamics365/customer-service/use/customer-service-hub-user-guide-create-a-case
+minutes: 30
+body:
+1. 担当者がキューからケースを取得し、顧客への回答メールを送信・記録する流れを確認する。
+2. 解決時は解決の種類と内容を入力して［ケースの解決］を行う。
+3. エスカレーション（上位者・別窓口への転送）の手順を確認する。
+check: 受付から解決までの一連の操作を、担当者が手順書なしで行えること。
+
+@step D365_FS.install
+phase: 1
+sort: 10
+title: Field Service をインストールする
+doc: dynamics365/field-service/install-field-service
+minutes: 30
+body:
+1. Field Service のライセンスを購入または試用版を申し込み、Dataverse を有効にした環境に Field Service をインストールする。
+2. 管理者設定で、既定の作業指示書の設定（採番・自動割り当ての有無）を確認する。
+check: Field Service アプリを開き、作業指示書の一覧が表示されること。
+
+@step D365_FS.resources
+phase: 2
+sort: 10
+title: 技術者（予約可能リソース）を登録する
+doc: dynamics365/field-service/set-up-bookable-resources
+minutes: 45
+body:
+1. 現場の技術者を「予約可能リソース」として登録し、勤務時間・出発地（拠点）を設定する。
+2. 保有資格・スキル（特性）を登録すると、作業に合う技術者を選べる。
+3. 技術者にはモバイル アプリ用のセキュリティ ロールを割り当てる。
+check: スケジュール ボードに登録した技術者が表示されること。
+
+@step D365_FS.incident
+phase: 2
+sort: 20
+title: 作業指示書の種類とテンプレート（インシデントの種類）を作る
+doc: dynamics365/field-service/configure-incident-types
+minutes: 60
+body:
+1. 作業指示書の種類（点検・修理・設置など）を作る。
+2. インシデントの種類に、標準作業時間・作業タスク（点検項目）・使用部品・必要なスキルを登録する。
+3. 作業指示書を作るとき、インシデントの種類を選ぶとタスクと部品が自動で入るようにする。
+check: 作業指示書でインシデントの種類を選ぶと、作業タスクが自動追加されること。
+
+@step D365_FS.workorder
+phase: 3
+sort: 10
+title: 作業指示書を作り、スケジュール ボードで割り当てる
+doc: dynamics365/field-service/work-with-schedule-board
+minutes: 45
+body:
+1. 顧客・設備・インシデントの種類を指定して作業指示書を作成する（ケースから作成することもできる）。
+2. スケジュール ボードで、未割り当ての要件を技術者の空き時間にドラッグして予約する。
+3. 予約すると技術者のモバイル アプリに作業が表示される。
+check: 作業指示書の予約が技術者のカレンダーに表示されること。
+
+@step D365_FS.mobile
+phase: 3
+sort: 20
+title: 技術者のモバイル アプリを設定する
+doc: dynamics365/field-service/mobile/set-up-field-service-mobile
+minutes: 60
+body:
+1. 技術者のスマートフォンに Field Service モバイル アプリをインストールし、組織アカウントでサインインする。
+2. 電波の届かない場所で使う場合は、モバイル オフライン プロファイルを設定する。
+3. 作業報告の入力項目（作業時間・使用部品・写真・署名）をフォームで確認する。
+check: 技術者のスマートフォンで、割り当てられた作業を開き、完了報告を送信できること。
+
+@step D365_BC.trial
+phase: 1
+sort: 10
+title: 提供国と試用版を確認する
+doc: dynamics365/business-central/trial-signup
+minutes: 30
+body:
+1. Business Central は国・地域ごとに提供状況とローカライズ（税制・帳票）が異なるため、利用する国での提供状況を販売パートナーに確認する。
+2. 試用版にサインアップし、デモ会社（CRONUS）で操作を確認する。
+3. 本番導入は販売パートナー経由の契約が基本であることを確認する。
+check: 試用版の Business Central にサインインし、ロール センターが表示されること。
+
+@step D365_BC.setup
+phase: 2
+sort: 10
+title: 会社と勘定科目を設定する
+doc: dynamics365/business-central/finance-setup-chart-accounts
+minutes: 120
+body:
+1. 支援付きセットアップで会社情報・会計期間・通貨を設定する。
+2. 勘定科目表を自社の科目体系に合わせて作成・修正する。
+3. 転記グループ（得意先・仕入先・品目）を設定し、取引が正しい科目に転記されるようにする。
+check: テストの仕訳を転記し、試算表に正しく反映されること。
+
+@step D365_BC.migrate
+phase: 2
+sort: 20
+title: 既存システムからデータを移行する
+doc: dynamics365/business-central/across-import-data-configuration-packages
+minutes: 120
+body:
+1. 得意先・仕入先・品目・期首残高の移行対象を決める。
+2. 構成パッケージ（Excel テンプレート）を使ってデータを取り込み、検証エラーを解消する。
+3. 期首残高を転記して、旧システムの残高と照合する。
+check: 移行後の得意先残高・在庫数量が旧システムと一致すること。
+
+@step D365_BC.sales
+phase: 3
+sort: 10
+title: 販売・購買の基本取引を確認する
+doc: dynamics365/business-central/sales-how-invoice-sales
+minutes: 60
+body:
+1. 販売請求書を作成・転記し、得意先の残高と売上仕訳を確認する。
+2. 購買請求書を作成・転記し、仕入先の残高と在庫を確認する。
+3. 入金・支払の処理（入金仕訳帳・支払仕訳帳）を確認する。
+check: 販売から入金、購買から支払までの流れで、残高と仕訳が正しいこと。
+
+@step D365_BC.users
+phase: 4
+sort: 10
+title: 利用者の権限とロールを設定する
+doc: dynamics365/business-central/admin-users-profiles-roles
+minutes: 45
+body:
+1. 利用者ごとにプロファイル（ロール）を割り当て、業務に合ったロール センターを表示する。
+2. 権限セットで、転記・マスタ変更などの操作権限を制限する。
+3. 承認ワークフロー（購買発注の承認など）を有効にする。
+check: 一般利用者のアカウントで、許可されていない操作（勘定科目の変更など）ができないこと。

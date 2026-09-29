@@ -1,0 +1,341 @@
+# =====================================================================
+# 機能群と最新仕様の取得元
+#   @feature <コード> … 機能群（画面の「機能群から選ぶ」に並ぶ単位）
+#   @source  <コード> … Microsoft Learn の目次 JSON の場所
+# 書式: 「項目名: 値」。値が複数行にわたる場合は次の行から続けて書く。
+# 行頭が # の行はコメント。
+# =====================================================================
+
+@feature COMMON
+brand: 共通
+name: 共通基盤（ライセンス・環境・ガバナンス）
+sort: 10
+selectable: no
+summary: どの機能群を使う場合にも必要になる、ライセンス確認・環境準備・データポリシー（DLP）・利用者への展開の手順です。自動的に手順書へ含まれます。
+license: Power Apps / Power Automate を Microsoft 365 のライセンスで使える範囲は「標準コネクタ」のみです。Dataverse・プレミアム コネクタ・オンプレミス接続・カスタム コネクタには Premium ライセンスが必要です。
+release: Microsoft Power Platform governance and administration
+catalog: power-platform
+whatsnew:
+
+@feature SP_LISTS
+keywords: SharePoint,Microsoft Lists,SharePoint リスト
+brand: SharePoint
+name: SharePoint リスト（Microsoft Lists）
+sort: 20
+summary: SharePoint サイト上の表形式データ。Microsoft 365 の範囲で追加費用なく使え、Power Apps / Power Automate の標準コネクタで読み書きできます。数千〜数万件規模の業務データの置き場に向きます。
+license: Microsoft 365（SharePoint Online）に含まれます。Power Apps / Power Automate からは標準コネクタで接続します。
+premium: no
+catalog:
+whatsnew:
+
+@feature DATAVERSE
+keywords: Dataverse
+brand: Dataverse
+name: Dataverse（業務データ基盤）
+sort: 25
+summary: Power Platform 標準の業務データベース。テーブル・リレーション・ビジネスルール・行レベルのセキュリティ ロールを備え、モデル駆動型アプリ・Power Pages・Dynamics 365 の土台になります。
+license: Dataverse を使うアプリ・フローの利用者には Premium ライセンス（Power Apps Premium など）が必要です。容量（データベース/ファイル/ログ）はテナント単位で購入量に応じて割り当てられます。
+premium: yes
+release: Microsoft Dataverse
+catalog: dataverse
+whatsnew:
+
+@feature CANVAS_APP
+keywords: キャンバス,canvas,Power Apps,モバイル アプリ
+brand: Power Apps
+name: キャンバス アプリ
+sort: 30
+summary: 画面を自由にレイアウトして作る業務アプリ。SharePoint リスト・Excel・Dataverse・SQL Server など多様なデータに接続でき、PC ブラウザ・スマートフォン・Teams で使えます。
+license: 標準コネクタ（SharePoint/Excel/Outlook など）だけなら Microsoft 365 のライセンスで利用できます。Dataverse・SQL Server・プレミアム コネクタを使う場合は Power Apps Premium などが必要です。
+premium: no
+release: Power Apps
+catalog: power-apps
+whatsnew: power-apps/whats-new
+
+@feature MODEL_APP
+keywords: モデル駆動,model-driven
+brand: Power Apps
+name: モデル駆動型アプリ
+sort: 35
+summary: Dataverse のテーブル設計から画面（ビュー・フォーム・ダッシュボード）を自動構成する業務アプリ。データ項目が多い台帳管理や、状態遷移のある業務に向きます。
+license: Dataverse を使うため、利用者全員に Power Apps Premium などの Premium ライセンスが必要です。
+premium: yes
+requires: DATAVERSE
+release: Power Apps
+catalog: power-apps
+whatsnew: power-apps/whats-new
+
+@feature POWER_PAGES
+keywords: Power Pages,ポータル,Web サイト,外部ユーザー
+brand: Power Pages
+name: Power Pages（外部向け Web サイト）
+sort: 40
+summary: 社外の顧客・取引先がブラウザから使える Web サイト。匿名閲覧・会員登録・申込フォームなどを Dataverse のデータと連携して作れます。
+license: サイトの訪問者数（認証ユーザー / 匿名ユーザー）に応じたキャパシティ ライセンスが必要です。本番公開前に「配信を開始 > ライセンス」の最新条件を確認してください。
+premium: yes
+requires: DATAVERSE
+release: Power Pages
+catalog: power-pages
+whatsnew: power-pages/release-updates
+
+@feature CLOUD_FLOW
+keywords: Power Automate,クラウド フロー,承認,通知,ワークフロー
+brand: Power Automate
+name: クラウド フロー（自動化・承認）
+sort: 50
+summary: 「リストに登録されたら承認依頼」「毎朝集計してメール」など、クラウド上のサービス同士をつなぐ自動化。承認（Approvals）・Teams 通知・スケジュール実行が中心です。
+license: 標準コネクタのみなら Microsoft 365 のライセンスで利用できます。プレミアム コネクタ・オンプレミス ゲートウェイ・Dataverse を使うフローは Power Automate Premium などが必要です。
+premium: no
+release: Power Automate
+catalog: power-automate
+whatsnew: power-automate/whats-new
+
+@feature DESKTOP_FLOW
+keywords: RPA,デスクトップ フロー,Power Automate for desktop
+brand: Power Automate
+name: デスクトップ フロー（RPA）
+sort: 55
+summary: Windows 上の画面操作（基幹システムへの入力、Excel マクロの実行、ファイル操作）を自動化する RPA。Power Automate for desktop で作成します。
+license: 手元の PC で人が起動する使い方（アテンド型）は Windows に含まれる Power Automate for desktop で始められます。クラウドから起動・スケジュール実行するには Power Automate Premium、無人実行（非アテンド型）には Process ライセンスが必要です。
+premium: yes
+release: Power Automate
+catalog: power-automate
+whatsnew: power-automate/whats-new
+
+@feature COPILOT_STUDIO
+keywords: Copilot Studio,エージェント,チャットボット,agent
+brand: Copilot Studio
+name: Copilot Studio（エージェント・チャットボット）
+sort: 60
+summary: 社内規程・FAQ・SharePoint の文書をナレッジにして質問に答えるエージェント（チャットボット）を作ります。Teams や Microsoft 365 Copilot に公開できます。
+license: Copilot Studio のテナント ライセンス（メッセージ課金 / 従量課金）が必要です。Microsoft 365 Copilot ライセンス保持者が社内向けエージェントを使う場合の扱いは「請求とライセンス管理」の最新記載を確認してください。
+premium: yes
+catalog: microsoft-copilot-studio
+whatsnew: microsoft-copilot-studio/whats-new
+
+@feature AI_BUILDER
+keywords: AI Builder,ドキュメント処理,請求書,OCR,書類
+brand: AI Builder
+name: AI Builder（請求書・書類の読み取りなど）
+sort: 65
+summary: 請求書・領収書・定型書類からの文字読み取り、分類、予測などの AI モデルを、Power Automate / Power Apps から呼び出します。
+license: AI Builder の利用量（クレジット）が必要です。Premium ライセンスに含まれる量と追加購入の条件は「ライセンスと AI Builder クレジット」の最新記載を確認してください。
+premium: yes
+release: AI Builder
+catalog: ai-builder
+whatsnew:
+
+@feature POWER_BI
+keywords: Power BI,ダッシュボード
+brand: Power BI
+name: Power BI（集計・可視化レポート）
+sort: 70
+summary: SharePoint リスト・Dataverse・Excel・SQL Server のデータを集計し、グラフ付きのレポート／ダッシュボードとして共有します。
+license: レポートを作って共有するには作成者・閲覧者ともに Power BI Pro（または Premium Per User）が必要です。Fabric 容量（F64 以上）のワークスペースなら閲覧者は無料ライセンスで閲覧できます。
+premium: no
+catalog: power-bi
+whatsnew: power-bi/fundamentals/whats-new
+
+@feature ALM
+keywords: ALM,パイプライン,ガバナンス,開発者と作成者
+brand: 管理・ALM
+name: ソリューションと ALM（開発→テスト→本番）
+sort: 80
+summary: アプリ・フロー・テーブルを「ソリューション」にまとめ、開発環境からテスト・本番環境へ安全に移送する仕組みです。複数人開発や全社展開では必須になります。
+license: パイプライン（Power Platform Pipelines）は移送先の環境がマネージド環境である必要があります。マネージド環境の利用者には Premium ライセンスが必要です。
+premium: no
+release: Microsoft Power Platform governance and administration
+catalog: power-platform
+whatsnew:
+
+@feature D365_SALES
+keywords: Dynamics 365 Sales,営業,商談,リード
+brand: Dynamics 365
+name: Dynamics 365 Sales（営業支援）
+sort: 90
+summary: リード（見込み客）→営業案件→見積→受注の営業プロセスとパイプラインを管理する CRM アプリ。Dataverse 上で動き、Power Apps / Power Automate で拡張できます。
+license: Dynamics 365 Sales（Professional / Enterprise / Premium）の利用者ライセンスが必要です。30 日間の試用版で検証できます。
+premium: yes
+requires: DATAVERSE
+release: Dynamics 365 Sales
+catalog: dynamics-sales
+whatsnew: dynamics365/sales/whats-new
+
+@feature D365_CS
+keywords: Customer Service,カスタマー サービス,コンタクト センター,サポート チケット
+brand: Dynamics 365
+name: Dynamics 365 Customer Service（問い合わせ管理）
+sort: 92
+summary: 問い合わせを「ケース」として受け付け、キューでの振り分け、SLA（対応期限）管理、ナレッジ記事の活用までを一元管理するアプリです。
+license: Dynamics 365 Customer Service（Professional / Enterprise）の利用者ライセンスが必要です。チャット・音声チャネルは Contact Center の追加ライセンスが要ります。
+premium: yes
+requires: DATAVERSE
+release: Dynamics 365 Customer Service|Dynamics 365 Contact Center
+catalog: dynamics-customer-service
+whatsnew:
+
+@feature D365_FS
+keywords: Field Service,現場,作業指示,保守
+brand: Dynamics 365
+name: Dynamics 365 Field Service（現場作業管理）
+sort: 94
+summary: 保守点検・修理などの現場作業を「作業指示書」で管理し、スケジュール ボードで技術者に割り当て、モバイル アプリで作業報告まで行います。
+license: Dynamics 365 Field Service の利用者ライセンス（ディスパッチャー・技術者）が必要です。
+premium: yes
+requires: DATAVERSE
+release: Dynamics 365 Field Service
+catalog: dynamics-field-service
+whatsnew: dynamics365/field-service/version-history
+
+@feature D365_BC
+keywords: Business Central
+brand: Dynamics 365
+name: Dynamics 365 Business Central（中小企業向け ERP）
+sort: 96
+summary: 財務会計・販売・購買・在庫を一体で扱う中小規模向け ERP。Dataverse とは別のデータベースで動き、連携は仮想テーブル／コネクタで行います。
+license: Business Central Essentials / Premium のライセンスが必要です。国・地域ごとの提供状況（日本向けローカライズの有無）を必ず販売パートナーに確認してください。
+premium: yes
+release: Dynamics 365 Business Central
+catalog: dynamics-business-central
+whatsnew:
+
+# ---------------------------------------------------------------------
+# 最新仕様の取得元（https://learn.microsoft.com/ja-jp/<toc>/toc.json）
+# ---------------------------------------------------------------------
+
+@source PP_ADMIN
+name: Power Platform 管理
+feature: COMMON
+toc: power-platform/admin
+sort: 10
+
+@source PP_ALM
+name: ALM（アプリケーション ライフサイクル管理）
+feature: ALM
+toc: power-platform/alm
+sort: 20
+
+@source PP_GUIDANCE
+name: Power Platform ガイダンス
+feature: COMMON
+toc: power-platform/guidance
+sort: 25
+
+@source POWER_APPS
+name: Power Apps（作成者向け・Dataverse 含む）
+feature: CANVAS_APP
+toc: power-apps/maker
+sort: 30
+
+@source POWER_AUTOMATE
+name: Power Automate
+feature: CLOUD_FLOW
+toc: power-automate
+sort: 40
+
+@source COPILOT_STUDIO
+name: Microsoft Copilot Studio
+feature: COPILOT_STUDIO
+toc: microsoft-copilot-studio
+sort: 50
+
+@source POWER_PAGES
+name: Power Pages
+feature: POWER_PAGES
+toc: power-pages
+sort: 60
+
+@source AI_BUILDER
+name: AI Builder
+feature: AI_BUILDER
+toc: ai-builder
+sort: 70
+
+@source POWER_BI_FUND
+name: Power BI（基礎）
+feature: POWER_BI
+toc: power-bi/fundamentals
+sort: 80
+
+@source POWER_BI_REPORT
+name: Power BI（レポート作成）
+feature: POWER_BI
+toc: power-bi/create-reports
+sort: 81
+
+@source POWER_BI_DATA
+name: Power BI（データ接続と更新）
+feature: POWER_BI
+toc: power-bi/connect-data
+sort: 82
+
+@source POWER_BI_SHARE
+name: Power BI（共有と共同作業）
+feature: POWER_BI
+toc: power-bi/collaborate-share
+sort: 83
+
+@source SHAREPOINT
+name: SharePoint 管理
+feature: SP_LISTS
+toc: sharepoint
+sort: 90
+
+@source CONNECTORS
+name: コネクタ リファレンス
+feature: COMMON
+toc: connectors
+sort: 95
+
+@source D365_SALES
+name: Dynamics 365 Sales
+feature: D365_SALES
+toc: dynamics365/sales
+sort: 100
+
+@source D365_CS_ADMIN
+name: Dynamics 365 Customer Service（管理）
+feature: D365_CS
+toc: dynamics365/customer-service/administer
+sort: 110
+
+@source D365_CS_USE
+name: Dynamics 365 Customer Service（利用）
+feature: D365_CS
+toc: dynamics365/customer-service/use
+sort: 111
+
+@source D365_FS
+name: Dynamics 365 Field Service
+feature: D365_FS
+toc: dynamics365/field-service
+sort: 120
+
+@source D365_BC
+name: Dynamics 365 Business Central
+feature: D365_BC
+toc: dynamics365/business-central
+sort: 130
+
+# ---------------------------------------------------------------------
+# 公開シナリオ集（シナリオ候補の取得元）
+#   Microsoft Learn の目次のうち、include に書いた場所の配下のページをシナリオ候補として集める
+# ---------------------------------------------------------------------
+
+@casesource PP_ARCH_REF
+name: Power Platform アーキテクチャ センター（参照アーキテクチャ）
+toc: power-platform/architecture
+include: reference-architectures/
+sort: 10
+
+@casesource PP_ARCH_IDEA
+name: Power Platform アーキテクチャ センター（ソリューションのアイデア）
+toc: power-platform/architecture
+include: solution-ideas/
+sort: 20
+
+@casesource PP_CASE_STUDY
+name: Power Platform ガイダンス（実際のケース スタディ）
+toc: power-platform/guidance
+include: case-studies/
+sort: 30

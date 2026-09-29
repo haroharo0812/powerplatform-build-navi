@@ -1,0 +1,215 @@
+# =====================================================================
+# 希望（質問）と選択肢
+#   @question <コード>        … 画面の「希望」欄に並ぶ質問
+#   @choice <質問>.<選択肢>    … 選択肢。default: yes で既定値、adds: で機能群を自動追加
+# 手順テンプレートの when: には「質問=選択肢」で条件を書く（例: storage=sharepoint）
+# =====================================================================
+
+@question storage
+text: 業務データの保存先
+sort: 10
+help: アプリやフローが読み書きするデータをどこに置くか。迷ったら、Microsoft 365 の範囲で始められる SharePoint リストが無難です。数十万件を超える・複雑なリレーションや行単位の権限が必要なら Dataverse を選びます。
+
+@choice storage.sharepoint
+text: SharePoint リスト（Microsoft 365 の範囲で始める）
+default: yes
+adds: SP_LISTS
+sort: 10
+
+@choice storage.dataverse
+text: Dataverse（本格的な業務データ基盤）
+adds: DATAVERSE
+premium: yes
+sort: 20
+
+@choice storage.excel
+text: Excel（OneDrive / SharePoint 上のブック）
+sort: 30
+
+@choice storage.sql
+text: SQL Server / 既存の業務データベース
+premium: yes
+sort: 40
+
+@question users
+text: 利用者の範囲
+sort: 20
+help: 社外の人が使うかどうかで、使える製品とライセンスが大きく変わります。キャンバス アプリやフローは組織のアカウント（ゲスト含む）が前提です。不特定の顧客に使わせるなら Power Pages を使います。
+
+@choice users.internal
+text: 社内の従業員のみ
+default: yes
+sort: 10
+
+@choice users.guest
+text: 社内＋取引先ゲスト（Entra ID の B2B ゲスト）
+sort: 20
+
+@choice users.external
+text: 社外の顧客・一般利用者（Web サイトとして公開）
+adds: POWER_PAGES
+sort: 30
+
+@question device
+text: 主な利用端末
+sort: 30
+help: スマートフォン中心なら、画面をタブレット／スマホ形式で作り、カメラ・位置情報・オフラインの要否を早めに決めます。
+
+@choice device.pc
+text: PC のブラウザ／Teams
+default: yes
+sort: 10
+
+@choice device.mobile
+text: スマートフォン・タブレット中心（現場で使う）
+sort: 20
+
+@choice device.both
+text: PC とモバイルの両方
+sort: 30
+
+@question env
+text: 環境の分け方
+sort: 40
+help: 「既定の環境」は全従業員が作成者になれる共有の場所です。部門の正式な業務に使うなら専用環境、複数人で継続開発するなら開発・テスト・本番の 3 環境を推奨します。
+
+@choice env.default
+text: 既定の環境で小さく始める（個人・チームの試行）
+sort: 10
+
+@choice env.dedicated
+text: 業務専用の環境を 1 つ作る
+default: yes
+sort: 20
+
+@choice env.alm
+text: 開発・テスト・本番の 3 環境（ソリューションで移送）
+adds: ALM
+sort: 30
+
+@question license
+text: ライセンスの前提
+sort: 50
+help: Microsoft 365 付属の権利で足りるのか、Premium を購入するのかで設計が変わります。未定の場合は、手順書に「要確認」の項目として整理します。
+
+@choice license.m365
+text: Microsoft 365 付属の範囲（標準コネクタのみ）
+default: yes
+sort: 10
+
+@choice license.premium
+text: Premium ライセンスを用意できる
+sort: 20
+
+@choice license.unknown
+text: 未定（検討材料がほしい）
+sort: 30
+
+@question notify
+text: 通知・承認の受け取り方
+sort: 60
+help: 承認依頼や完了通知をどこで受け取るか。Teams を選ぶと、Teams の「承認」アプリやチャット/チャネル投稿の手順が加わります。
+
+@choice notify.mail
+text: メール（Outlook）
+default: yes
+sort: 10
+
+@choice notify.teams
+text: Microsoft Teams
+sort: 20
+
+@choice notify.both
+text: メールと Teams の両方
+sort: 30
+
+@choice notify.none
+text: 通知しない
+sort: 40
+
+@question scale
+text: 利用規模
+sort: 70
+help: 利用者数とデータ件数の目安。規模が大きいほど、委任（Delegation）・API 要求数の上限・ライセンス数・サポート体制の検討が必要です。
+
+@choice scale.small
+text: 小規模（〜50 名・数千件）
+sort: 10
+
+@choice scale.medium
+text: 中規模（50〜300 名・数万件）
+default: yes
+sort: 20
+
+@choice scale.large
+text: 大規模（300 名超・10 万件超）
+sort: 30
+
+@question ai
+text: AI（Copilot）の活用
+sort: 80
+help: 作成時に Copilot で画面・フロー・数式を生成する、業務の中で AI に要約・分類させる、などを手順に含めるかどうか。
+
+@choice ai.no
+text: 使わない（通常の手作業で構築）
+default: yes
+sort: 10
+
+@choice ai.yes
+text: 使う（Copilot による生成を手順に含める）
+sort: 20
+
+@question onprem
+text: 社内（オンプレミス）システムとの接続
+sort: 90
+help: 社内ネットワーク内の SQL Server・ファイル共有などにクラウドから接続する場合、オンプレミス データ ゲートウェイが必要です（Premium）。
+
+@choice onprem.no
+text: 不要（クラウドのデータだけ使う）
+default: yes
+sort: 10
+
+@choice onprem.yes
+text: 必要（社内の DB・ファイル共有に接続）
+premium: yes
+sort: 20
+
+# ---------------------------------------------------------------------
+# 注意ルール（選択の組み合わせで手順書の冒頭に注意を出す）
+#   when: の書式は手順テンプレートと同じ。feature=XXX で機能群の有無も判定できる
+# ---------------------------------------------------------------------
+
+@rule excel_scale
+level: 注意
+when: storage=excel;scale=medium,large
+message: Excel をデータの保存先にすると、同時編集・件数の増加で不整合や遅延が起きやすくなります。中規模以上では SharePoint リストか Dataverse への切り替えを検討してください。
+
+@rule sharepoint_large
+level: 注意
+when: storage=sharepoint;scale=large
+message: SharePoint リストは 1 リストあたり 3,000 万件まで格納できますが、ビューの表示は 5,000 件のしきい値の影響を受けます。Power Apps では委任（Delegation）できる関数・列だけで絞り込むよう設計してください。
+
+@rule guest_premium
+level: 確認
+when: users=guest
+message: ゲスト ユーザーがアプリを使う場合、ゲストにも利用するデータ ソースに応じたライセンスが必要です（標準コネクタのみなら自組織または相手組織の Microsoft 365 ライセンス）。共有前に「ゲストとアプリを共有する」の最新条件を確認してください。
+
+@rule default_env_prod
+level: 注意
+when: env=default;scale=medium,large
+message: 既定の環境は全従業員が作成者になれる共有スペースで、DLP・バックアップ・移送の管理が難しくなります。中規模以上の正式業務は専用環境を作ることを推奨します。
+
+@rule unknown_license
+level: 確認
+when: license=unknown
+message: ライセンスが未定のため、各章の「ライセンス」欄を判断材料として整理しています。Premium が必要な機能群・選択肢には［Premium］の印を付けています。
+
+@rule mobile_offline
+level: 確認
+when: device=mobile,both;feature=CANVAS_APP
+message: 電波の届かない現場で使う場合は、オフライン対応（Dataverse を使うオフライン プロファイル）が必要です。SharePoint リストはオフライン機能の対象外です。
+
+@rule external_canvas
+level: 注意
+when: users=external;feature=CANVAS_APP
+message: キャンバス アプリは組織のアカウントでサインインして使う前提です。社外の不特定の利用者には Power Pages のサイトから入力してもらい、社内処理をキャンバス アプリ／フローで行う構成にします。

@@ -1,0 +1,587 @@
+﻿<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Automate と AI Builder を使用してベンダーの請求書処理を自動化する 構築手順書</title>
+<style>body{margin:0;background:#f4f5f7;color:#1f2328;font-family:"Yu Gothic UI","Meiryo UI","Segoe UI",sans-serif;font-size:14px;line-height:1.7}
+.page{max-width:980px;margin:0 auto;padding:0 20px 40px}
+header{background:#23234a;color:#fff;padding:22px 20px 18px}
+header .inner{max-width:980px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:24px;line-height:1.35}
+header .sub{color:#c9c9e8;font-size:13px}
+.meta{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;border:1px solid #d8dbe0}
+.meta th{width:170px;text-align:left;background:#eef0f4;font-weight:normal;color:#57606a;padding:6px 10px;border-bottom:1px solid #e3e5e8}
+.meta td{padding:6px 10px;border-bottom:1px solid #e3e5e8}
+h2{font-size:19px;margin:30px 0 10px;padding:6px 0 6px 12px;border-left:6px solid #5b5fc7;background:#fff}
+h3{font-size:16px;margin:0}
+.box{background:#fff;border:1px solid #d8dbe0;border-radius:6px;padding:12px 16px;margin:10px 0}
+.notice{margin:6px 0;padding:8px 12px;border-radius:4px;background:#fff8e6;border:1px solid #f0d58a}
+.notice.lv-仕様変更{background:#fdecec;border-color:#f1b0b0}
+.notice.lv-更新{background:#eaf4ff;border-color:#a9cdf5}
+.notice b{margin-right:6px}
+table.list{width:100%;border-collapse:collapse;background:#fff;margin:8px 0;font-size:13px}
+table.list th{background:#eef0f4;text-align:left;padding:6px 8px;border:1px solid #d8dbe0;font-weight:bold}
+table.list td{padding:6px 8px;border:1px solid #d8dbe0;vertical-align:top}
+.lead{color:#444;margin:4px 0 10px}
+.license{background:#f3f1ff;border:1px solid #cfcaf5;border-radius:4px;padding:6px 10px;margin:6px 0 12px;font-size:13px}
+.premium{display:inline-block;background:#7a3fb2;color:#fff;border-radius:3px;padding:0 6px;font-size:11px;margin-left:6px;vertical-align:middle}
+.step{background:#fff;border:1px solid #d8dbe0;border-radius:6px;margin:12px 0;padding:0 0 10px}
+.step .head{padding:10px 14px;border-bottom:1px solid #eceef1;background:#fafbfc;border-radius:6px 6px 0 0}
+.num{display:inline-block;min-width:44px;text-align:center;background:#5b5fc7;color:#fff;border-radius:4px;padding:1px 6px;margin-right:8px;font-weight:bold}
+.tags{margin-top:4px;font-size:12px;color:#57606a}
+.tag{display:inline-block;border:1px solid #d0d4da;border-radius:10px;padding:0 8px;margin-right:4px;background:#fff}
+.tag.sc{border-color:#e3a33a;color:#8a5a00;background:#fff6e5}
+.step .content{padding:4px 16px 0}
+.step ol{margin:8px 0 8px 1.4em;padding:0}
+.step ol li{margin:3px 0}
+.step ul.sub{margin:2px 0 4px 1.2em;padding:0;color:#333}
+.check{margin:8px 16px 0;padding:6px 10px;background:#eefaf1;border-left:4px solid #2e9e57;font-size:13px}
+.doc{margin:8px 16px 0;padding:6px 10px;background:#f6f8fa;border:1px solid #e1e4e8;border-radius:4px;font-size:13px}
+.doc .st{font-size:12px;margin-left:6px;color:#57606a}
+.doc .st.bad{color:#b42318;font-weight:bold}
+.doc .st.ok{color:#2e7d32}
+.excerpt{margin:6px 0 0;color:#444;font-size:12px}
+.excerpt ol{margin:2px 0 0 1.6em}
+.toc a{color:#23234a}
+a{color:#0a58ca}
+footer{margin-top:30px;color:#6e7781;font-size:12px}
+@media print{header{background:#fff;color:#000}.step{page-break-inside:avoid}}</style></head><body>
+<header><div class="inner">
+<h1>Power Automate と AI Builder を使用してベンダーの請求書処理を自動化する 構築手順書</h1>
+<div class="sub">Power Platform 構築手順ナビ ／ 6 章 36 手順 ／ 作業時間の目安 約 20.6 時間</div>
+</div></header><div class="page">
+<table class="meta">
+<tr><th>作成日時</th><td>2026-09-23 05:17</td></tr>
+<tr><th>選び方</th><td>シナリオから選択（Power Automate と AI Builder を使用してベンダーの請求書処理を自動化する）</td></tr>
+<tr><th>最新仕様データ</th><td>2026-09-23 04:33 取得分（取込 #5）と照合</td></tr>
+<tr><th>参照した公式ページ</th><td>28 ページ（うち目次で見つからない 0 件）</td></tr>
+</table>
+<h2>シナリオの概要</h2><div class="box">
+<p>Power Automate と AI Builder を使用して XML 請求書データを抽出して検証することで、ベンダーの請求書の取り込みを自動化する方法について説明します。</p>
+<p><b>出典：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/architecture/reference-architectures/vendor-invoice-integration" target="_blank" rel="noopener">Power Automate と AI Builder を使用してベンダーの請求書処理を自動化する</a>（Power Platform アーキテクチャ センター（参照アーキテクチャ）・出典の最終更新 2026-04-23・公開情報の候補から追加したシナリオ）<br><span style="color:#57606a;font-size:12px">https://learn.microsoft.com/ja-jp/power-platform/architecture/reference-architectures/vendor-invoice-integration</span></p>
+</div>
+<h2>構成と前提</h2>
+<table class="list"><tr><th style="width:30%">機能群</th><th style="width:25%">含めた理由</th><th>ライセンス</th></tr>
+<tr><td>共通基盤（ライセンス・環境・ガバナンス）</td><td>すべての構成に共通</td><td>Power Apps / Power Automate を Microsoft 365 のライセンスで使える範囲は「標準コネクタ」のみです。Dataverse・プレミアム コネクタ・オンプレミス接続・カスタム コネクタには Premium ライセンスが必要です。</td></tr>
+<tr><td>SharePoint リスト（Microsoft Lists）</td><td>希望「業務データの保存先: SharePoint リスト（Microsoft 365 の範囲で始める）」により追加</td><td>Microsoft 365（SharePoint Online）に含まれます。Power Apps / Power Automate からは標準コネクタで接続します。</td></tr>
+<tr><td>Power Automate クラウド フロー（自動化・承認）</td><td>シナリオ「Power Automate と AI Builder を使用してベンダーの請求書処理を自動化する」で使用</td><td>標準コネクタのみなら Microsoft 365 のライセンスで利用できます。プレミアム コネクタ・オンプレミス ゲートウェイ・Dataverse を使うフローは Power Automate Premium などが必要です。</td></tr>
+<tr><td>AI Builder（請求書・書類の読み取りなど）<span class="premium">Premium</span></td><td>シナリオ「Power Automate と AI Builder を使用してベンダーの請求書処理を自動化する」で使用</td><td>AI Builder の利用量（クレジット）が必要です。Premium ライセンスに含まれる量と追加購入の条件は「ライセンスと AI Builder クレジット」の最新記載を確認してください。</td></tr>
+</table>
+<table class="list"><tr><th style="width:30%">希望</th><th>選んだ内容</th></tr>
+<tr><td>業務データの保存先</td><td>SharePoint リスト（Microsoft 365 の範囲で始める）</td></tr>
+<tr><td>利用者の範囲</td><td>社内の従業員のみ</td></tr>
+<tr><td>主な利用端末</td><td>PC のブラウザ／Teams</td></tr>
+<tr><td>環境の分け方</td><td>業務専用の環境を 1 つ作る</td></tr>
+<tr><td>ライセンスの前提</td><td>Premium ライセンスを用意できる<span class="tag sc" style="margin-left:6px">シナリオの初期値</span></td></tr>
+<tr><td>通知・承認の受け取り方</td><td>メール（Outlook）</td></tr>
+<tr><td>利用規模</td><td>中規模（50〜300 名・数万件）</td></tr>
+<tr><td>AI（Copilot）の活用</td><td>使う（Copilot による生成を手順に含める）<span class="tag sc" style="margin-left:6px">シナリオの初期値</span></td></tr>
+<tr><td>社内（オンプレミス）システムとの接続</td><td>不要（クラウドのデータだけ使う）</td></tr>
+</table>
+<h2>目次</h2><div class="box toc"><ol style="margin:0 0 0 1.4em;padding:0">
+<li><a href="#ch1">第1章 事前準備</a>（12 手順・約 5.8 時間）</li>
+<li><a href="#ch2">第2章 SharePoint リスト（Microsoft Lists） の構築</a>（4 手順・約 2.3 時間）</li>
+<li><a href="#ch3">第3章 Power Automate クラウド フロー（自動化・承認） の構築</a>（10 手順・約 4.2 時間）</li>
+<li><a href="#ch4">第4章 AI Builder（請求書・書類の読み取りなど） の構築</a>（2 手順・約 2.8 時間）</li>
+<li><a href="#ch5">第5章 テストと展開</a>（4 手順・約 3.8 時間）</li>
+<li><a href="#ch6">第6章 運用と保守</a>（4 手順・約 1.7 時間）</li>
+<li style="list-style:none"><a href="#appendix">付録 最新仕様トピック・学習リソース・参照した公式ドキュメント</a></li>
+</ol></div>
+<h2 id="ch1">第1章 事前準備</h2>
+<p class="lead">ライセンス・環境・データ ポリシーなど、作り始める前に済ませておく作業です。情報システム部門（管理者）の作業を含みます。</p>
+<div class="step" id="s1-1"><div class="head"><h3><span class="num">1-1</span>参考にした公開事例（出典）を読み、自社の業務との違いを整理する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 45 分</span><span class="tag sc">シナリオ固有</span></div></div><div class="content">
+<ol>
+<li>出典「Power Automate と AI Builder を使用してベンダーの請求書処理を自動化する」を開き、対象業務・使っている製品・構成（データの置き場所、連携先、AI の使い方）を書き出す。</li>
+<li>自社の業務と同じ点・違う点（利用者数、承認経路、扱うデータ、社外との関係）を表にする。</li>
+<li>事例の構成のうち、今回まねる範囲と、まねない範囲（ライセンスや体制の都合で見送るもの）を決める。</li>
+<li>違いを踏まえて、この手順書の「希望」の選び方が合っているかを見直す（合わなければ希望を変えて作り直す）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>事例と自社の違いの一覧ができ、今回の構築範囲を関係者で合意できていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/architecture/reference-architectures/vendor-invoice-integration" target="_blank" rel="noopener">power-platform/architecture/reference-architectures/vendor-invoice-integration</a><span class="st">シナリオの出典</span></div>
+</div>
+<div class="step" id="s1-2"><div class="head"><h3><span class="num">1-2</span>目的・対象業務・成功条件を 1 枚にまとめる</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 1 時間</span></div></div><div class="content">
+<ol>
+<li>対象業務の「今のやり方」を書き出す（誰が・何を見て・何に入力し・誰に回すか）。</li>
+<li>自動化・アプリ化したい範囲と、今回はやらない範囲を分ける。</li>
+<li>成功条件を数値で決める（例: 申請から承認までの日数、転記作業の時間、入力ミスの件数）。</li>
+<li>利用者・作成者・管理者（情報システム部門）の役割分担を決める。</li>
+<li>以降の手順で選んだ希望（保存先・利用者・端末・環境・ライセンス）をこの紙に転記しておく。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>関係者が同じ 1 枚を見て「何を作るか・作らないか」を説明できること。</div>
+</div>
+<div class="step" id="s1-3"><div class="head"><h3><span class="num">1-3</span>必要なライセンスを確認する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>Microsoft 365 管理センター（https://admin.microsoft.com）の［課金情報］&gt;［お使いの製品］で、保有しているライセンスを確認する。</li>
+<li>この手順書の各章にある「ライセンス」欄と照らし合わせ、Premium が必要な部分を洗い出す。</li>
+<li>Premium が必要な場合は、作成者だけでなく「利用者全員」に割り当てが要るかを確認する（アプリ単位課金・従量課金の選択肢も含めて比較）。</li>
+<li>試用版で検証する場合は、試用期限と本番移行時の購入時期を計画に入れる。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>利用者・作成者ごとに、どのライセンスで何ができるかを一覧にできていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/pricing-billing-skus" target="_blank" rel="noopener">Microsoft Power Platform のライセンスの概要</a>（最終更新 2026-08-25）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s1-4"><div class="head"><h3><span class="num">1-4</span>Premium ライセンスを割り当てる</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>Microsoft 365 管理センターの［ユーザー］&gt;［アクティブなユーザー］で対象者を選び、［ライセンスとアプリ］で Premium ライセンスを割り当てる。</li>
+<li>人数が多い場合は、Entra ID のセキュリティ グループにライセンスを割り当てる（グループベースのライセンス）。</li>
+<li>割り当て後、対象者が make.powerapps.com / make.powerautomate.com にサインインして Premium 機能が使えることを確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>利用者の一部でサインインし、プレミアム コネクタや Dataverse が「アップグレードが必要」と表示されないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/signup-question-and-answer" target="_blank" rel="noopener">組織内の Power Apps ライセンスの管理</a>（最終更新 2024-04-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（ユーザーから Power Apps ライセンスを削除する手順）：<ol><li>Microsoft 365 管理ポータル に移動します。</li><li>左側のナビゲーション バーでユーザーを選択し、アクティブ ユーザーを選択します。</li><li>ライセンスを削除したいユーザーを検索して、名前を選択します。</li><li>ユーザーの詳細ウィンドウで、ライセンスとアプリ セクションを選択します。</li><li>Power Apps ライセンスを検索し、ボックスのチェックを外してから、変更の保存 を選択します。</li><li>Microsoft 365 管理ポータル に移動します。</li><li>左側のナビゲーション バーでユーザーを選択し、アクティブ ユーザーを選択します。</li><li>アクセス権を削除したいユーザーを検索して、名前を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s1-5"><div class="head"><h3><span class="num">1-5</span>業務用の環境を作成する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>Power Platform 管理センター（https://admin.powerplatform.microsoft.com）を開き、［管理］&gt;［環境］&gt;［新規］を選ぶ。</li>
+<li>名前（例: 総務-業務アプリ-本番）、リージョン（日本）、種類（運用 / サンドボックス）を指定する。</li>
+<li>Dataverse を使う場合は［Dataverse データ ストアを追加する］をオンにし、言語「日本語」・通貨「JPY」を選ぶ。</li>
+<li>セキュリティ グループを指定して、環境にアクセスできる人を限定する。</li>
+<li>作成完了後、環境の［設定］で監査ログの有効化とバックアップの保持期間を確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>管理センターの環境一覧に「準備完了」と表示され、作成者がその環境を選んでアプリを作れること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/create-environment" target="_blank" rel="noopener">Power Platform 管理センターで環境を作成および管理する</a>（最終更新 2026-05-06）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（誰が環境を作成できますか?）：<ol><li>ユーザーに、環境の作成を許可するライセンスがある。 Power Platform 管理者や Dynamics 365 管理者などのサービス管理者は、試用 (標準) 環境を除き、この要件は免除されます。#2.c をご参照ください。</li><li>テナント、または電子メール試用版を使用する ユーザー は、以下を備えている必要があります。</li><li>テナント ポリシーで、環境の作成が許可されている必要があります。 詳細については、Power Platform 管理センターでの環境の作成と管理を行うユーザーの制御を参照してください。</li><li>Dynamics 365 または Power Platform 管理者として Power Platform 管理センターにサインインします。</li><li>ナビゲーション ウィンドウで 管理 を選択し、管理 ペインで 環境 を選択します。</li><li>環境 ページで、コマンド バーの 新規 オプションを選択します。</li><li>次の情報を入力します :</li><li>[次へ] を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s1-6"><div class="head"><h3><span class="num">1-6</span>データ ポリシー（DLP）で使えるコネクタを確認・設定する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>管理センターの［セキュリティ］&gt;［データとプライバシー］&gt;［データ ポリシー］を開く。</li>
+<li>対象環境に適用されているポリシーを確認し、使うコネクタが「ビジネス」グループにそろっているか確かめる（ビジネスと非ビジネスのコネクタは同じアプリ・フローで同時に使えない）。</li>
+<li>新しいポリシーを作る場合は、範囲（全環境 / 選んだ環境 / 除外する環境）を決め、SharePoint・Office 365 Outlook・Teams・承認など必要なものを「ビジネス」に移す。</li>
+<li>外部へのデータ持ち出しにつながる個人用サービス（個人の Dropbox 等）は「ブロック」にする。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>作成者がフローを保存したときに「データ ポリシーに違反」のエラーが出ないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/wp-data-loss-prevention" target="_blank" rel="noopener">データ ポリシー</a>（最終更新 2026-04-07）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（ポリシー変更のプロセス）：<ol><li>顧客管理レベルでデータ ポリシー構成を保存します。</li><li>顧客テナント内の各環境に設定を段階的に適用します。</li><li>各環境のリソース (アプリ、フロー、チャットボットなど) は、更新されたポリシー構成を定期的にチェックします。</li><li>構成の変更が検出されたら、各アプリ、フロー、チャットボットを評価して、ポリシーに違反しているかどうかを確認します。</li><li>違反が発生した場合は、アプリ、フロー、またはチャットボットを 中断 状態または 検疫 状態にして、操作できないようにします。</li><li>接続をスキャンします。 ポリシーによってコネクタ全体がブロックされる場合は、接続を 無効 な状態に設定して動作できないようにします。</li><li>実行中で、ブロックされている非アクティブな接続、アクション、トリガー、または MCP サーバーを使用しようとしているリソースは、実行時に失敗します。</li></ol></div></div>
+</div>
+<div class="step" id="s1-7"><div class="head"><h3><span class="num">1-7</span>命名規則と作成物の管理台帳を決める</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>アプリ・フロー・リスト/テーブル・接続の名前の付け方を決める（例: [部門]-[業務]-[種類] → 総務-備品貸出-申請アプリ）。</li>
+<li>作成者・所有者・問い合わせ先・利用開始日を記録する台帳（SharePoint リストでよい）を用意する。</li>
+<li>作成者が異動・退職したときの所有者変更の手順を決めておく（共同所有者を必ず 1 人以上付ける）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>最初に作る作成物の名前が規則どおりで、台帳に 1 行登録されていること。</div>
+</div>
+<div class="step" id="s1-8"><div class="head"><h3><span class="num">1-8</span>Copilot（生成 AI）機能の利用可否を確認する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">事前準備</span><span class="tag">目安 15 分</span></div></div><div class="content">
+<ol>
+<li>管理センターで対象環境の［生成 AI 機能］の設定を確認する（リージョン外へのデータ移動の許可が必要な場合がある）。</li>
+<li>日本語で使えるか、プレビュー機能かどうかを各章の公式ドキュメントで確認する。</li>
+<li>生成された内容（画面・数式・フロー）は必ず人が確認してから保存・公開するルールを作成者に周知する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>作成画面で Copilot の入力欄が表示され、日本語の指示で生成を試せること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/copilot/copilot-hub" target="_blank" rel="noopener">Power Platform でのCopilot導入の追跡、管理、スケーリング</a>（最終更新 2026-05-26）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（Dynamics 365 Sales で AI 機能を有効または無効にする）：<ol><li>Power Platform 管理センターにサインインします。</li><li>左側のナビゲーション ウィンドウで、Copilot を選択します。</li><li>Copilot ペインで、Settings を選択します。</li><li>[設定] ページの Dynamics 365 Sales で、有効にする次のいずれかの AI 機能を選択します。</li><li>対応するタブで環境または環境グループを選択し、[ 設定の編集] を選択します。</li><li>[オン] を選択して AI 機能を有効にします。</li><li>保存を選びます。</li></ol></div></div>
+</div>
+<div class="step" id="s1-9"><div class="head"><h3><span class="num">1-9</span>データを置く SharePoint サイトを用意する</h3>
+<div class="tags"><span class="tag">SharePoint リスト（Microsoft Lists）</span><span class="tag">事前準備</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>業務の担当部門用のチーム サイト（Teams のチームに付属するサイトでもよい）を決める。個人の OneDrive には置かない。</li>
+<li>サイトの所有者を 2 名以上にする（作成者の異動・退職に備える）。</li>
+<li>利用者が「メンバー（編集）」、閲覧だけの人が「訪問者（閲覧）」になるよう、サイトのアクセス許可を整理する。</li>
+<li>ゲストが使う場合は、SharePoint 管理センターでそのサイトの外部共有が許可されているか確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>利用者の 1 人がサイトを開けること、閲覧者が編集できないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/sharepoint/create-site-collection" target="_blank" rel="noopener">サイトを作成する</a>（最終更新 2026-06-24）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（チーム サイトまたはコミュニケーション サイトを作成する）：<ol><li>SharePoint 管理センター の[アクティブなサイト] に移動し、組織の管理者権限を持つアカウントでサインインします。</li><li>[作成] を選択します。</li><li>[ チーム サイト ] を選択します (Microsoft 365 グループ接続チーム サイトを作成するには)、 コミュニケーション サイト、または [その他のサイトを参照] を選択します。</li><li>テンプレートを参照して選択します。 [ テンプレートの使用] を選択します。</li><li>手順に従って、サイト名、所有者、言語、およびその他の設定を指定します。 完了したら、[ サイトの作成] を選択します。</li><li>SharePoint 管理センターの [アクティブなサイト]に移動し、[作成]を選択します。</li><li>パネルの下部にある [ Brose more sites]\(その他のサイト\) を選択します。</li><li>[テンプレートの選択] ドロップダウンで、[その他のテンプレート] を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s1-10"><div class="head"><h3><span class="num">1-10</span>自動化する流れ（トリガーと処理）を書き出す</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>「何が起きたら（トリガー）」「何をするか（アクション）」を箇条書きにする（例: リストに申請が登録されたら → 上長に承認依頼 → 結果をリストに書き戻す → 申請者に通知）。</li>
+<li>フローの種類を決める: 自動化したクラウド フロー（イベントで起動）/ インスタント（ボタン・アプリから起動）/ スケジュール（定期実行）。</li>
+<li>使うコネクタが標準かプレミアムかを確認する（コネクタ名の横に「プレミアム」表示がある）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>トリガー・分岐条件・通知先を 1 枚の図で説明できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/overview-cloud" target="_blank" rel="noopener">クラウド フローの概要</a>（最終更新 2026-07-24）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s1-11"><div class="head"><h3><span class="num">1-11</span>使う AI モデルを選ぶ</h3>
+<div class="tags"><span class="tag">AI Builder（請求書・書類の読み取りなど）</span><span class="tag">事前準備</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>処理したい書類・データに合うモデルを選ぶ: 請求書処理・領収書処理・ID 読み取り（事前構築済み）/ ドキュメント処理（独自様式）/ テキスト分類・プロンプト など。</li>
+<li>まず事前構築済みモデルで精度を確認し、足りない場合にカスタム モデルを検討する。</li>
+<li>処理件数からクレジット消費量を見積もる。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>対象書類のサンプル 10 件と、使うモデルの種類が決まっていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/ai-builder/model-types" target="_blank" rel="noopener">AI モデルとビジネス シナリオ</a>（最終更新 2026-01-14）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋：<ol><li>Power Apps または Power Automate にサイン インします。</li><li>左のペインで ... その他&gt;AI ハブ を選択します。</li><li>AI モデル を選択します。</li><li>右側のペインで、実行する内容に一致するモデル タイプを選択します。 始める準備ができました。</li></ol></div></div>
+</div>
+<div class="step" id="s1-12"><div class="head"><h3><span class="num">1-12</span>AI Builder クレジットを確認する</h3>
+<div class="tags"><span class="tag">AI Builder（請求書・書類の読み取りなど）</span><span class="tag">事前準備</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>管理センターの容量画面で、テナント・環境に割り当てられた AI Builder クレジットを確認する。</li>
+<li>月間の処理ページ数から必要量を見積もり、不足する場合は追加購入または環境への割り当てを依頼する。</li>
+<li>消費状況は「消費レポート」で確認できることを管理者と共有する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>対象環境に、見積もり以上のクレジットが割り当てられていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/ai-builder/credit-management" target="_blank" rel="noopener">ライセンスとAI Builder クレジット</a>（最終更新 2026-01-14）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（超過分）：<ol><li>組織 (テナント) レベルまたは環境レベルから既存の容量を再割り当てします。 ギャップを完全に埋めるために、十分な AI Builder クレジットを割り当てる必要があります。 この割り当ては、計算された毎月の消費量がトリガーされるまでに長い時間がかかる場合に重要な場合があります。</li><li>より多くの AI Builder 容量を購入し、環境で使用できるようにします (2026 年 11 月 1 日まで、既存のお客様のみ)。</li><li>Copilot クレジットを購入し、環境で使用できるようにします。</li><li>Copilot Credit の従量制容量を環境に設定できるようにする</li></ol></div></div>
+</div>
+<h2 id="ch2">第2章 SharePoint リスト（Microsoft Lists） の構築</h2>
+<p class="lead">SharePoint サイト上の表形式データ。Microsoft 365 の範囲で追加費用なく使え、Power Apps / Power Automate の標準コネクタで読み書きできます。数千〜数万件規模の業務データの置き場に向きます。</p>
+<div class="license"><b>ライセンス：</b>Microsoft 365（SharePoint Online）に含まれます。Power Apps / Power Automate からは標準コネクタで接続します。</div>
+<div class="step" id="s2-1"><div class="head"><h3><span class="num">2-1</span>リストの列（項目）を設計する</h3>
+<div class="tags"><span class="tag">SharePoint リスト（Microsoft Lists）</span><span class="tag">構築</span><span class="tag">目安 1 時間</span></div></div><div class="content">
+<ol>
+<li>画面・帳票に出す項目を洗い出し、1 行 = 1 件（申請 1 件、貸出 1 件など）になるように列を決める。</li>
+<li>列の種類を選ぶ: 1 行テキスト / 複数行テキスト / 選択肢 / 数値 / 日付と時刻 / ユーザー / はい・いいえ / 参照。</li>
+<li>「状態」列（例: 下書き・申請中・承認済み・差し戻し）を必ず作り、選択肢で値を固定する。</li>
+<li>Power Apps で絞り込み・並べ替えに使う列は、テキスト・数値・日付など委任（Delegation）に対応した種類にする（複数選択の選択肢・ユーザー列の絞り込みは委任できない場合がある）。</li>
+<li>列の内部名は最初に付けた名前で固定されるため、最初は半角英字で作成してから表示名を日本語に変える。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>列の一覧（表示名・内部名・種類・必須・既定値）を表にまとめられていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/canvas-apps/sharepoint-list-integration-overview" target="_blank" rel="noopener">SharePoint Online をPower Appsの概要に統合する</a>（最終更新 2026-01-13）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s2-2"><div class="head"><h3><span class="num">2-2</span>リストを作成して列を追加する</h3>
+<div class="tags"><span class="tag">SharePoint リスト（Microsoft Lists）</span><span class="tag">構築</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>対象サイトを開き、［新規］&gt;［リスト］&gt;［空白のリスト］を選ぶ（既存の Excel 表から作る場合は［Excel から］）。</li>
+<li>リスト名を半角英字で作成し（例: AssetLending）、作成後に［リストの設定］で表示名を日本語に変える。</li>
+<li>［列の追加］で設計どおりに列を追加し、必須・既定値・選択肢の値を設定する。</li>
+<li>既定の「タイトル」列は、申請番号や件名など意味のある項目に名前を変えて使う。</li>
+<li>大量データになる列（状態・申請日・申請者）には、［リストの設定］&gt;［インデックス付きの列］でインデックスを作る。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>テスト データを 3 件手入力でき、ビューで状態ごとに絞り込めること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/sharepoint/control-lists" target="_blank" rel="noopener">Microsoft Listsの制御設定</a>（最終更新 2025-04-22）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（個人用リストの作成を無効にする）：<ol><li>最新の SharePoint Online 管理シェルをダウンロードします。</li><li>少なくとも Microsoft 365 の SharePoint 管理者として SharePoint に接続します。 方法の詳細については、「SharePoint Online 管理シェルの使用を開始する」を参照してください。</li><li>次のコマンドを実行します。</li><li>最新の SharePoint Online 管理シェルをダウンロードします。</li><li>少なくとも Microsoft 365 の SharePoint 管理者として SharePoint に接続します。 方法の詳細については、「SharePoint Online 管理シェルの使用を開始する」を参照してください。</li><li>次のコマンドを実行します。</li><li>組み込みのリスト テンプレートからリストを作成します。</li><li>そのリストに基づいてカスタム リスト テンプレートを作成します。 カスタム リスト テンプレートには、既定では追加の機能は含まれません。</li></ol></div></div>
+</div>
+<div class="step" id="s2-3"><div class="head"><h3><span class="num">2-3</span>リストのアクセス許可を業務に合わせる</h3>
+<div class="tags"><span class="tag">SharePoint リスト（Microsoft Lists）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>原則はサイトのアクセス許可をそのまま使う（リスト単位で継承を切ると管理が複雑になる）。</li>
+<li>「自分の申請だけ見せたい」場合は、［リストの設定］&gt;［詳細設定］の［アイテム レベルのアクセス許可］で「作成者のアイテムのみ読み取り」を選ぶ（承認者はフロー側で通知する）。</li>
+<li>機密度が高いデータは、専用サイトに分けるか Dataverse の利用を検討する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>一般利用者のアカウントで、他人の申請が見えない（または見えてよい）ことを確認できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/sharepoint/customize-sharepoint-site-permissions" target="_blank" rel="noopener">SharePoint サイト権限</a>（最終更新 2026-05-07）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（グループを作成する）：<ol><li>Web サイトまたはチーム サイトで、[ 設定設定 選択し、[ サイトのアクセス許可] を選択します。</li><li>[ アクセス許可 ] ページで、[ 高度なアクセス許可の設定] を選択します。</li><li>[ アクセス許可 ] タブで、[ グループの作成] を選択します。</li><li>[グループの作成] ページの [名前] および [説明] ボックスに、この SharePoint グループの名前と説明を入力します。</li><li>[所有者] ボックスに、このセキュリティ グループの 1 人の所有者を指定します。</li><li>[グループ設定] セクションで、このグループのメンバーシップを表示および編集できるユーザーを指定します。</li><li>[メンバーシップ要求] セクションで、グループに対する参加または脱退の要求の設定を選びます。 要求の送信先となるメール アドレスを指定できます。</li><li>[このサイトのグループ権限の付与] セクションで、このグループのアクセス許可レベルを選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s2-4"><div class="head"><h3><span class="num">2-4</span>業務で使うビューを作る</h3>
+<div class="tags"><span class="tag">SharePoint リスト（Microsoft Lists）</span><span class="tag">設定・連携</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>「自分の申請」（申請者 = [自分]）、「承認待ち」（状態 = 申請中）、「今月完了」などのビューを作る。</li>
+<li>列の書式設定（JSON）で状態ごとに色を付けると、一覧で状況がわかりやすくなる。</li>
+<li>よく使うビューをリストの既定ビューにする。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>利用者・承認者それぞれが、必要な一覧を 1 クリックで開けること。</div>
+</div>
+<h2 id="ch3">第3章 Power Automate クラウド フロー（自動化・承認） の構築</h2>
+<p class="lead">「リストに登録されたら承認依頼」「毎朝集計してメール」など、クラウド上のサービス同士をつなぐ自動化。承認（Approvals）・Teams 通知・スケジュール実行が中心です。</p>
+<div class="license"><b>ライセンス：</b>標準コネクタのみなら Microsoft 365 のライセンスで利用できます。プレミアム コネクタ・オンプレミス ゲートウェイ・Dataverse を使うフローは Power Automate Premium などが必要です。</div>
+<div class="step" id="s3-1"><div class="head"><h3><span class="num">3-1</span>クラウド フローを作成する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>make.powerautomate.com で対象環境を選び、［作成］&gt;［自動化したクラウド フロー］（または［スケジュール済み］［インスタント］）を選ぶ（ALM を採用する場合はソリューション内で作成）。</li>
+<li>フロー名を命名規則に合わせて付け、トリガーを選ぶ。</li>
+<li>デザイナーで［+］からアクションを追加し、前のステップの値は「動的なコンテンツ」から選ぶ。</li>
+<li>［保存］してフロー チェッカーでエラー・警告が無いことを確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>フロー チェッカーにエラーが無く、［テスト］&gt;［手動］で 1 回成功すること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/create-cloud-flow-without-copilot" target="_blank" rel="noopener">Copilot を使用せずに最初のクラウド フローを作成する</a>（最終更新 2025-07-18）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（Copilot を使用せずにクラウド フローを作成する）：<ol><li>Power Automate にサインインします。</li><li>左側のナビゲーション メニューで、作成 を選択します。</li><li>空白から開始 で、スケジュール済みクラウド フロー を選択します。</li><li>フロー名フィールドにフローの名前を入力します。 このチュートリアルで使用している名称は ニュースレター です。</li><li>開始 フィールドで、カレンダー アイコンを選択し、25/6/1 の 12:00 AM を選択します。</li><li>繰り返す間隔 フィールドに 1 と入力し、ドロップダウン メニューから 月 を選択します。</li><li>作成 を選択します。</li><li>クラウド フローで新しいアクションの場所を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-2"><div class="head"><h3><span class="num">3-2</span>Copilot でフローの下書きを作る</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>Power Automate のホームで、作りたいフローを日本語で具体的に入力する（例: 「SharePoint のリストに項目が作成されたら、上長に承認を依頼し、結果をメールで通知する」）。</li>
+<li>提案されたトリガーとアクション、接続先（サイト・リスト・宛先）を確認して修正する。</li>
+<li>下書きを保存したら、以降の手順（条件・エラー処理）で中身を仕上げる。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>Copilot の下書きの各アクションの意味を、作成者が説明できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/get-started-with-cloud-flows" target="_blank" rel="noopener">チュートリアル: クラウド フローの利用を開始する</a>（最終更新 2026-01-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（クラウド フローを作成する）：<ol><li>Power Automate にサインインします。</li><li>左側のナビゲーション ペインで、ホームが選択されていることを確認します。</li><li>Copilotで オートメーションを作成する フィールドに、作成するフローの種類を入力します。 自然言語を使用し、できるだけ具体的にします。</li><li>プロンプトを貼り付けたら、contoso@gmail.com のメールアドレスを自分のメールアドレスに置き換えてください。</li><li>生成を選択します。</li><li>[保持して続行する] を選択します。</li><li>接続されているアプリやサービスを確認します。 緑色のチェックマークは、接続が有効であることを示します。 このチュートリアルでは、接続先は Office 365 の Outlook です。</li><li>フローの作成を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-3"><div class="head"><h3><span class="num">3-3</span>SharePoint リストの登録・更新で起動する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>トリガーに「SharePoint - 項目が作成されたとき」（更新も対象なら「項目が作成または変更されたとき」）を選ぶ。</li>
+<li>サイトのアドレスとリスト名を選ぶ（ALM を採用する場合は環境変数を使う）。</li>
+<li>更新トリガーを使う場合は、フロー自身の書き戻しで再度起動しないよう、トリガー条件（例: 状態が「申請中」のときだけ）を設定する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>リストに 1 件登録すると、フローの実行履歴に 1 件だけ実行が記録されること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/sharepoint-overview" target="_blank" rel="noopener">SharePoint と Power Automate を使用してワークフローを構築する</a>（最終更新 2025-06-25）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<div class="step" id="s3-4"><div class="head"><h3><span class="num">3-4</span>定期実行（スケジュール）を設定する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 15 分</span></div></div><div class="content">
+<ol>
+<li>集計・リマインドなど定期的な処理は「スケジュール済みクラウド フロー」で作る。</li>
+<li>開始日時・繰り返し間隔・タイム ゾーン（(UTC+09:00) 大阪、札幌、東京）を設定する。</li>
+<li>休日を除く場合は、条件で曜日を判定する（dayOfWeek 関数）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>実行履歴に、設定した時刻（日本時間）で実行が記録されること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/run-scheduled-tasks" target="_blank" rel="noopener">スケジュールに従ってクラウド フローを実行する</a>（最終更新 2026-01-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（スケジュール済みクラウド フローを作成する）：<ol><li>Power Automate にサインインします。</li><li>左側のナビゲーション ペインで、ホーム が選択されていることを確認します。</li><li>Copilot で自動化を作成する フィールドで、次のプロンプトを入力します:</li><li>生成を選択します。</li><li>Copilot は、プロンプトに基づいてフローを生成します。 生成されたフローを確認し、必要な調整を行うことができます。 提案されたフローに問題がなければ、保持して続行する を選択します。</li><li>接続されているアプリやサービスを確認する。 緑のチェックマークは、接続できる状態を示します。</li><li>フローの作成を選択します。</li><li>デザイナーで Copilot を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-5"><div class="head"><h3><span class="num">3-5</span>条件分岐を組み立てる</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">構築</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>［条件］アクションを追加し、比較する値（金額・区分など）と演算子・比較値を指定する。</li>
+<li>3 つ以上に分かれる場合は［スイッチ］を使う。</li>
+<li>複雑な計算は「式」（例: add、formatDateTime、if）で書き、変数に入れてから使う。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>分岐の各経路を通るテスト データで、それぞれ期待どおりの処理になること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/add-condition" target="_blank" rel="noopener">クラウド フローに条件を追加する</a>（最終更新 2022-05-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（条件の追加）：<ol><li>Power Automate にサインインします。</li><li>左ペインで 自分のフロー を選択します。</li><li>フローのリストで、円にチェック マークを付けてから、その他のコマンド (3つのドット) を選択して、編集するフローを選択します。</li><li>編集 を選択します。</li><li>最後のアクションの下にある 新規ステップ&gt;条件 を選択します。</li><li>条件 カードで、左側ボックスの空の領域を選択します。</li><li>リツイート数 を選択してボックスに追加します。</li><li>条件 カードの中央にあるボックスで、次の値以上 を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-6"><div class="head"><h3><span class="num">3-6</span>承認を組み込む</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>［承認を開始して待機］アクションを追加し、承認の種類を選ぶ（最初に応答した人で決定 / 全員の承認が必要 / カスタム応答）。</li>
+<li>担当者（承認者）は、固定のメールアドレスではなく、Office 365 ユーザーの「上司の取得」やリストの承認者列から動的に設定する。</li>
+<li>タイトル・詳細（Markdown 可）・リンク（アプリやリストの項目 URL）を入れて、承認者が判断しやすくする。</li>
+<li>結果（Approve / Reject）で条件分岐し、リストの状態・承認者コメントを書き戻す。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>承認・却下の両方で、状態が正しく更新され、申請者に結果が届くこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/modern-approvals" target="_blank" rel="noopener">Power Automate での承認ワークフローを作成し、テストします</a>（最終更新 2026-08-19）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（承認フローの作成）：<ol><li>誰かが SharePoint Online リストで休暇申請を作成したときに開始されます。</li><li>休暇申請を承認センターに追加し、それを承認者に電子メールで送信します。</li><li>休暇を申請したユーザーに、承認者の決定内容を含む電子メールを送信します。</li><li>SharePoint Online リストを事前承認者の決定とコメントによって更新します。</li><li>Power Automate にサインインします。</li><li>左側のナビゲーション ウィンドウで、マイ フローを選択します。</li><li>コマンド バーで、新しいフロー&gt;自動化したクラウド フローを選択します。</li><li>フローに名前を付けます。</li></ol></div></div>
+</div>
+<div class="step" id="s3-7"><div class="head"><h3><span class="num">3-7</span>多段階（順番）承認にする</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>1 段目の承認結果が「承認」の場合だけ、2 段目の［承認を開始して待機］を実行するように条件の中に入れる。</li>
+<li>金額などの条件で段数を変える場合は、スイッチや条件で承認者の組み合わせを切り替える。</li>
+<li>各段の結果・日時・コメントをリストに書き戻す列を用意する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>1 段目で却下したときに 2 段目の依頼が送られないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/sequential-modern-approvals" target="_blank" rel="noopener">Power Automate を使用してシーケンシャル承認を管理する</a>（最終更新 2025-12-04）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（フローの詳細なステップ）：<ol><li>従業員が SharePoint Online リスト で休暇申請を作成したときに開始されます。</li><li>休暇申請を承認センターに追加した後、申請を事前承認者に電子メールで送信します。</li><li>事前承認の決定を従業員に電子メールで送信します。</li><li>SharePoint Online リストを事前承認者の決定とコメントによって更新します。 注: 申請が事前承認された場合に、フローは以下のステップに進みます:</li><li>最終承認者に申請を送信します。</li><li>最終決定を従業員に電子メールで送信します。</li><li>SharePoint リストを最終決定によって更新します。</li><li>Power Automate にサインインします。</li></ol></div></div>
+</div>
+<div class="step" id="s3-8"><div class="head"><h3><span class="num">3-8</span>メールで通知する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 15 分</span></div></div><div class="content">
+<ol>
+<li>［Office 365 Outlook - メールの送信 (V2)］を追加し、宛先・件名・本文を設定する。</li>
+<li>本文には申請内容の要点と、アプリまたはリスト項目へのリンクを入れる。</li>
+<li>共有メールボックスから送る場合は「共有メールボックスからメールを送信する」を使う（送信権限が必要）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>受信者にメールが届き、リンクから該当データを開けること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/connectors/office365" target="_blank" rel="noopener">Office 365 Outlook</a>（最終更新 2024-03-01）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（SMTP ヘッダー）：<ol><li>&quot;x-ms-mail-application&quot; と次の値を指定します。</li><li>&quot;x-ms-mail-operation-type&quot; と次の値を指定します。</li><li>値を持つ Environment Id です。 このヘッダーの存在は、使用している製品によって異なります。</li><li>&quot;x-ms-mail-workflow&quot; と次の値を指定します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-9"><div class="head"><h3><span class="num">3-9</span>エラー時の動作（再試行・通知）を設定する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>主処理を［スコープ］にまとめ、その後ろに「スコープが失敗した場合」に実行する別のスコープ（［実行条件の構成］で「失敗」「タイムアウト」を選択）を置く。</li>
+<li>失敗時は管理者に通知し、リストの状態を「エラー」に更新する。</li>
+<li>外部サービスの一時的な失敗に備え、アクションの設定で再試行ポリシーを確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>わざとエラーを起こしたとき、管理者に通知が届くこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/fix-flow-failures" target="_blank" rel="noopener">クラウド フローのトラブルシューティング</a>（最終更新 2026-01-16）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（特定のフロー実行を識別する）：<ol><li>Power Automate にサインインします。</li><li>画面の左側から マイ フロー を選択します。</li><li>詳細を取得するフローを選択します。</li><li>フローの詳細ページで 列の編集 を選択します。</li><li>選択したフローの実行履歴ビューに追加する列を選択し、保存 を選択します。</li><li>選択したフローの実行履歴ビューに表示される列のリストを表示します。</li><li>マイ フローを選択します。</li><li>エラーが発生したフローを選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s3-10"><div class="head"><h3><span class="num">3-10</span>実行回数・件数の制限を確認する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">設定・連携</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>1 日あたりの Power Platform 要求数（ライセンスごとの上限）と、フロー 1 回あたりの処理件数を見積もる。</li>
+<li>「すべての項目を取得」の件数上限・ページングの設定を確認する。</li>
+<li>大量処理はスケジュールを分散させる、フィルター クエリで対象を絞る、などで要求数を減らす。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>想定件数でテストしたとき、制限による失敗・遅延が起きないこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/limits-and-config" target="_blank" rel="noopener">自動化フロー、スケジュールされたフロー、インスタント フローの制限事項</a>（最終更新 2026-07-17）<span class="st ok">最新の目次で確認済み</span></div>
+</div>
+<h2 id="ch4">第4章 AI Builder（請求書・書類の読み取りなど） の構築<span class="premium">Premium</span></h2>
+<p class="lead">請求書・領収書・定型書類からの文字読み取り、分類、予測などの AI モデルを、Power Automate / Power Apps から呼び出します。</p>
+<div class="license"><b>ライセンス：</b>AI Builder の利用量（クレジット）が必要です。Premium ライセンスに含まれる量と追加購入の条件は「ライセンスと AI Builder クレジット」の最新記載を確認してください。</div>
+<div class="step" id="s4-1"><div class="head"><h3><span class="num">4-1</span>独自様式の書類モデルを作る（必要な場合）</h3>
+<div class="tags"><span class="tag">AI Builder（請求書・書類の読み取りなど）</span><span class="tag">構築</span><span class="tag">目安 2 時間</span></div></div><div class="content">
+<ol>
+<li>make.powerapps.com の［AI ハブ］&gt;［AI モデル］で「ドキュメント処理」のカスタム モデルを作る。</li>
+<li>取り出したい項目（取引先名・請求日・金額・明細の表）を定義する。</li>
+<li>同じ様式のサンプルを 5 件以上アップロードし、各項目の位置をタグ付けする。</li>
+<li>トレーニング後、精度（信頼度）を確認して発行する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>テスト用の書類で、全項目が正しく読み取れること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/ai-builder/create-form-processing-model" target="_blank" rel="noopener">ドキュメント処理カスタム モデルを作成する</a>（最終更新 2026-01-14）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（ウィザードを使用してモデルを作成する）：<ol><li>Power Apps または Power Automate にサイン インします。</li><li>左のペインで ... その他&gt;AI ハブ を選択します。</li><li>AI 機能の検出 で AI モデル を選択します。</li><li>ドキュメントからカスタム情報を抽出するを選択します。</li><li>カスタム モデルの作成 を選択します。</li><li>ステップ バイ ステップのウィザードは、ドキュメントから抽出するすべてのデータを一覧表示するように求めることで、プロセスを説明します。</li><li>トレーニングを選択します。</li><li>クイック テストを選択してモデルをテストします。</li></ol></div></div>
+</div>
+<div class="step" id="s4-2"><div class="head"><h3><span class="num">4-2</span>フローから AI モデルを呼び出す</h3>
+<div class="tags"><span class="tag">AI Builder（請求書・書類の読み取りなど）</span><span class="tag">設定・連携</span><span class="tag">目安 45 分</span></div></div><div class="content">
+<ol>
+<li>トリガーを「メールの添付ファイル受信」や「SharePoint のフォルダーにファイルが作成されたとき」にしたクラウド フローを作る。</li>
+<li>［AI Builder - 請求書から情報を抽出する］（またはカスタム モデルの［ドキュメントから情報を抽出する］）を追加し、ファイルの内容を渡す。</li>
+<li>抽出結果の各項目を、リストや Dataverse のテーブルに書き込む。</li>
+<li>信頼度が低い項目は「要確認」として人が確認する流れを入れる。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>サンプル書類を置くと、項目が自動で登録され、信頼度の低い項目に印が付くこと。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/ai-builder/flow-invoice-processing" target="_blank" rel="noopener">Power Automate で請求書処理の構築済みモデルを使用する</a>（最終更新 2026-01-14）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋：<ol><li>Power Automate にサインインします。</li><li>左ペインで 自分のフロー を選択し、新しいフロー&gt;インスタント クラウド フロー を選択します。</li><li>クラウド フローに名前を付け、このフローをトリガーする方法を選択します の下の フローを手動でトリガーする を選択した後、作成 を選択します。</li><li>手動でフローをトリガーを展開し、入力タイプとして + 入力の追加&gt;ファイルを選択します。</li><li>ファイルの内容 を 自分の請求書 に置き換えます (タイトルとも呼ばれます)。</li><li>+新しいステップ&gt;AI Builder を選択し、次にアクションのリストにある 請求書から情報を抽出する を選択します。</li><li>請求書ファイル入力のトリガーから、私の請求書を指定します。</li><li>後続のアクションでは、モデル出力 からの請求書の値のいずれかを使用できます。</li></ol></div></div>
+</div>
+<h2 id="ch5">第5章 テストと展開</h2>
+<p class="lead">作ったものを利用者の立場で確認し、公開・共有して業務に乗せるまでの作業です。</p>
+<div class="step" id="s5-1"><div class="head"><h3><span class="num">5-1</span>テスト観点を洗い出して受け入れテストを行う</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">テスト・展開</span><span class="tag">目安 2 時間</span></div></div><div class="content">
+<ol>
+<li>正常系（通常の入力・承認・完了）と異常系（未入力・重複・差し戻し・期限切れ）のテストケースを表にする。</li>
+<li>利用者の権限ごと（一般利用者・承認者・管理者）に、見える・操作できる範囲が正しいかを確認する。</li>
+<li>実際の業務担当者 2〜3 名に、手順書なしで操作してもらい、迷った箇所を記録して改善する。</li>
+<li>不具合・改善要望は台帳に記録し、対応要否を判断してから本番展開する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>テストケースがすべて「合格」または「対応不要と判断済み」になっていること。</div>
+</div>
+<div class="step" id="s5-2"><div class="head"><h3><span class="num">5-2</span>人の確認を組み合わせて本番運用する</h3>
+<div class="tags"><span class="tag">AI Builder（請求書・書類の読み取りなど）</span><span class="tag">テスト・展開</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>最初の 1 か月は、AI の読み取り結果と原本を人が全件照合し、誤読の傾向を記録する。</li>
+<li>誤読が多い項目は、モデルの再トレーニング（サンプル追加）や入力規則で補う。</li>
+<li>照合の手間が十分に減ったら、信頼度が低いものだけを確認する運用に切り替える。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>照合記録で、誤読率が目標値を下回っていること。</div>
+</div>
+<div class="step" id="s5-3"><div class="head"><h3><span class="num">5-3</span>フローを共有し、所有者を複数にする</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">テスト・展開</span><span class="tag">目安 15 分</span></div></div><div class="content">
+<ol>
+<li>フローの詳細画面で［所有者］に共同所有者（個人またはグループ）を追加する。</li>
+<li>インスタント フローを利用者が実行する場合は［実行のみのユーザー］を設定し、接続を誰のものにするか（実行者 / 固定の接続）を決める。</li>
+<li>サービス アカウント（業務専用アカウント）で接続を作ると、担当者の異動の影響を受けにくい。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>共同所有者のアカウントでフローを開き、実行履歴を確認できること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/create-team-flows" target="_blank" rel="noopener">クラウド フローを共有する</a>（最終更新 2026-08-19）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（クラウド フローに所有者を追加する）：<ol><li>Power Automate にサインインして マイ フロー を選択します。</li><li>共有するフローを選択し、垂直の省略記号 (⋮) を選択してから 共有 を選択します。</li><li>所有者として追加する個人またはグループの名前、メール アドレス、またはグループ名を入力します。</li><li>フローの詳細ページの 所有者 セクションで、編集 を選択します。</li><li>削除したい所有者の横にある Delete（ごみ箱アイコン）を選択します。</li><li>確認ダイアログ ボックスで 削除 を選択します。</li><li>変更するフローへの移動します。</li><li>編集 を選択します。</li></ol></div></div>
+</div>
+<div class="step" id="s5-4"><div class="head"><h3><span class="num">5-4</span>利用者へ展開し、使い方を周知する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">テスト・展開</span><span class="tag">目安 1 時間</span></div></div><div class="content">
+<ol>
+<li>利用者向けに 1〜2 ページの「使い方」（画面の開き方・入力の流れ・問い合わせ先）を用意する。</li>
+<li>Teams のチャネルにアプリ・手順のリンクをピン留めするなど、日常的に目に入る導線を作る。</li>
+<li>最初の 2 週間は問い合わせ窓口を明確にし、質問をよくある質問（FAQ）にまとめて共有する。</li>
+<li>旧運用（紙・メール・Excel）をいつ止めるかを決め、並行期間を設ける。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>対象者全員に案内が届き、最初の 1 週間で実際の利用記録（申請・実行履歴）が残っていること。</div>
+</div>
+<h2 id="ch6">第6章 運用と保守</h2>
+<p class="lead">使い始めた後に、定期的に行う確認と保守の作業です。</p>
+<div class="step" id="s6-1"><div class="head"><h3><span class="num">6-1</span>利用状況と失敗を定期的に確認する</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">運用</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>管理センターの分析（Power Apps / Power Automate の使用状況）で、利用者数・起動回数・失敗したフローを月次で確認する。</li>
+<li>失敗したフローは所有者に通知が届くため、通知を受け取るメールボックス・担当者を決めておく。</li>
+<li>使われていないアプリ・フローは所有者に確認し、不要なら削除する（台帳も更新）。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>月次の確認結果（利用者数・失敗件数・対応内容）が台帳に記録されていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/analytics-common-data-service" target="_blank" rel="noopener">Microsoft Dataverse分析の表示とダウンロード</a>（最終更新 2025-06-02）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋：<ol><li>Power Platform 管理センターにサインインします。</li><li>ナビゲーション ウィンドウで、[管理] を選択 します。</li><li>管理ペインの製品で、Dataverse を選択します。</li><li>ページ上の Dataverse 分析オプションを表示します。</li><li>フィルターの変更 を選択します。</li><li>ドロップダウン リストから希望する環境と期間を選択します。</li><li>[適用] を選択して変更を保存します。 すべての Dataverse 分析レポートは、この選択プロセスを使用して利用できます。</li></ol></div></div>
+</div>
+<div class="step" id="s6-2"><div class="head"><h3><span class="num">6-2</span>バックアップと変更管理のルールを決める</h3>
+<div class="tags"><span class="tag">共通基盤（ライセンス・環境・ガバナンス）</span><span class="tag">運用</span><span class="tag">目安 30 分</span></div></div><div class="content">
+<ol>
+<li>アプリは発行ごとにバージョンが残る（以前のバージョンに復元できる）ことを作成者に周知する。</li>
+<li>フローやアプリはソリューションとしてエクスポートし、定期的に保管する（ALM を採用した場合はソース管理に保存）。</li>
+<li>変更は「依頼 → 開発 → テスト → 発行」の順で行い、利用者への影響がある変更は事前に告知する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>直近の変更について、誰が・いつ・何を変えたかを説明できること。</div>
+</div>
+<div class="step" id="s6-3"><div class="head"><h3><span class="num">6-3</span>リストのデータ保守（アーカイブ・バージョン）を決める</h3>
+<div class="tags"><span class="tag">SharePoint リスト（Microsoft Lists）</span><span class="tag">運用</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>［リストの設定］&gt;［バージョン設定］で、変更履歴を残す数を決める（監査が必要な業務は有効にする）。</li>
+<li>完了から一定期間たったデータの保管先（アーカイブ用リスト・Excel 出力）と頻度を決める。</li>
+<li>リストの列を変更するときは、Power Apps・フロー・Power BI への影響を事前に確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>アーカイブ手順を 1 回試し、元のリストの件数が減ったことを確認できること。</div>
+</div>
+<div class="step" id="s6-4"><div class="head"><h3><span class="num">6-4</span>実行履歴と失敗を監視する</h3>
+<div class="tags"><span class="tag">Power Automate クラウド フロー（自動化・承認）</span><span class="tag">運用</span><span class="tag">目安 20 分</span></div></div><div class="content">
+<ol>
+<li>フローの詳細画面で 28 日間の実行履歴を確認し、失敗した実行の原因を確認する。</li>
+<li>失敗が続くとフローが自動で無効になる場合があるため、所有者への通知メールを見落とさない。</li>
+<li>接続の有効期限切れ（パスワード変更など）に備え、接続の状態を定期的に確認する。</li>
+</ol>
+</div>
+<div class="check"><b>確認：</b>過去 1 か月の失敗が 0 件、または原因と対応が記録されていること。</div>
+<div class="doc"><b>公式ドキュメント：</b><a href="https://learn.microsoft.com/ja-jp/power-automate/error-checker" target="_blank" rel="noopener">フロー チェッカーでエラーを見つけ、修正する</a>（最終更新 2025-03-05）<span class="st ok">最新の目次で確認済み</span><div class="excerpt">公式手順の抜粋（エラーと警告を解決する）：<ol><li>フロー チェッカーを実行するには、フロー チェッカー アイコン (コマンド バーの聴診器アイコン) を選択します。</li><li>フロー チェッカー パネルで、エラーまたは警告を選択し、チェッカーの赤いテキストを使用してエラーを修正します。</li><li>フロー チェッカーをもう一度実行します。 エラーまたは警告がない場合は、エラーが見つかりませんでしたというメッセージが表示されます。 フローが期待通りに機能することを確認するために、フローをテストすることをお勧めします。</li><li>フロー チェッカーを実行するには、フロー チェッカーを選択します。 ご利用のフロー内で 1 つまたは複数のエラー、潜在的なエラー、または警告を検出すると、赤色のドットが表示されます。</li><li>この問題の詳細を確認するには、フロー チェッカーパネルでエラーまたは警告を展開してください。</li><li>フローチェッカー パネルで、エラーまたは警告を選択します。 たとえば、次のスクリーンショットでは、エラーは 「メッセージ ID」は必須です。</li><li>エラーを修正してます。</li><li>フロー チェッカーをもう一度実行します。 エラーや警告が表示されない場合は、テストを行って、フローが想定どおりに動作するか確認することをお勧めします。</li></ol></div></div>
+</div>
+<h2 id="appendix">付録A 最新仕様トピック（リリース計画）</h2>
+<p class="lead">選んだ機能群に関係する製品の、直近 6 か月以内に提供された機能と今後の予定です（リリース プランナーより）。</p>
+<table class="list"><tr><th style="width:18%">製品</th><th>機能</th><th style="width:19%">状態</th><th style="width:12%">日本での提供</th></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>Agentic Center of Enablement を使用してガバナンスを自動化する</b><br><span style="color:#57606a;font-size:12px">この機能は、リスクの検出、問題の優先順位付け、修復計画の自動化を行う AI エージェントを使用して、ガバナンスを事後対応からプロアクティブに変換し、手動の労力とリスクを軽減します。</span></td><td>プレビュー中（2026-09～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>強化された管理者コントロールを使用してエージェントのセキュリティを管理する</b><br><span style="color:#57606a;font-size:12px">新しいガバナンス コントロールを使用すると、テナントでのCopilotとエージェントの開発をガイドし、組織の要件に合ったガバナンス ポリシーを適用し、新しいイノベーションの機会を開くことができます。</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>Power Platform リソース全体の運用正常性の問題をすばやく検出する</b><br><span style="color:#57606a;font-size:12px">この機能は、組織が Power Platform リソース全体の運用上の正常性の問題をすばやく検出するのに役立ちます。これにより、ダウンタイムと中断されたビジネス プロセスのコストが削減されます。 アラートを 24 時間ごとに確実に実行するように構成でき、1 時間の評価頻度でアラートを設定できます。 この頻度は、チームが早期に劣化をキャッチするのに役立ち、手動での監視やエンジニアリングの介入の必…</span></td><td>プレビュー中（2026-09～）</td><td>日本 2026-09</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>マルチグレーダー比較</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・評価結果への信頼度を高めます。 ・成績の違いを特定するのに役立ちます。 ・評価の質の分析を支援します。 ・採点戦略間の比較がしやすくなります。</span></td><td>プレビュー中（2026-09～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>AIノードの評価</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・生産前にAIノードの品質を検証できる仕組みです。 ・AI駆動のワークフローに対する信頼感を高めます。 ・トラブルシューティングや反復のスピードを上げます。 ・AIシナリオ間で一貫した品質測定を提供します。</span></td><td>プレビュー中（2026-09～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>アプリをデフォルト環境から移動させる</b><br><span style="color:#57606a;font-size:12px">既定の環境からマネージド環境にアプリケーションを移動するための合理化されたアプローチを提供することで、リスクと管理オーバーヘッドを軽減します。 この機能を使用すると、組織は、コンプライアンス ポリシーを適用し、Power Platform 資産をより適切に制御し、大規模なデプロイ全体で手動介入なしでガバナンス プラクティスをスケーリングできます。</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>Power Platform でのソース コード統合に対する GitHub のサポート</b><br><span style="color:#57606a;font-size:12px">ソース管理統合機能はソリューション エクスペリエンス内でネイティブに利用できるため、シチズン デベロッパー、コード ファースト デベロッパー、管理者は、さまざまなツールや環境間でバージョン管理、変更追跡、シームレスなチーム コラボレーションのメリットを享受できます。</span></td><td>プレビュー中（2026-08～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>安全グレーダー</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・導入前にAIの安全性を組織が検証するのを支援します。 ・ガバナンスと責任あるAIの実践を改善します。 ・安全基準の一貫した執行を支援します。 ・安全でない回答がユーザーに届くリスクを減らします。</span></td><td>プレビュー中（2026-08～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>全体的なスコア</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・シンプルで分かりやすい品質指標を提供します。 ・評価結果の解釈を簡素化します。 ・評価実行を時系列で比較しやすくします。 ・エージェント間での一貫した品質追跡をサポートします。</span></td><td>プレビュー中（2026-08～）</td><td>―</td></tr>
+<tr><td>Microsoft Power Platform governance and administration</td><td><b>評価ビューアの役割</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、次のことが可能になります。 ・職務分離を支持します。 ・QAおよび検証チームが独立して作業できるようにします。 ・不要なオーサリング権限を減らします。 ・企業ガバナンスの向上。</span></td><td>プレビュー中（2026-07～）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>オブジェクト中心のプロセス マイニングでプロセス インテリジェンス Studio を有効にする</b><br><span style="color:#57606a;font-size:12px">プロセス インテリジェンス スタジオでは、質問と回答の間の摩擦が解消されます。 厳格なダッシュボードを移動したり、切断されたツールを切り替えたりするのではなく、チームは、分析ニーズにリアルタイムで適応する柔軟でカスタマイズ可能な環境で作業します。 つまり、分析を絶えず再開することなく、分析にかかる時間が短縮され、トレーニングのオーバーヘッドが削減され、複雑なプロセスの質問に取り組む能力が得られま…</span></td><td>一般提供予定（2026-10）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>カスタム ダッシュボード タイルの作成と管理</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、ユーザーは外部ツールに頼ることなく、自分の役割またはチームにとって最も重要なメトリックを監視できます。 Automation Center 内でカスタマイズされた視覚化を直接許可することで、ユーザーはより迅速な分析情報を取得し、運用の可視性を向上させ、情報に基づいた意思決定を行うことができます。</span></td><td>プレビュー中（2026-09～）</td><td>日本 2026-09</td></tr>
+<tr><td>Power Automate</td><td><b>統合された Power Apps を使用してより優れたフォームを構築する</b><br><span style="color:#57606a;font-size:12px">組織では、参加している自動化の中で、より豊富な動的入力フォームと応答性の高いユーザー操作がますます必要になっています。 現在、デスクトップ フローは、複雑さを制限し、実行を遅らせ、信頼性リスクを生み出すカスタム プロンプトまたは UI オートメーション サーフェイスに大きく依存しています。 デスクトップ フロー内で完全な Microsoft Power Apps エクスペリエンスを有効にすると、…</span></td><td>一般提供済み（2026-09）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>ダッシュボードでマシンとフローの使用率を表示する</b><br><span style="color:#57606a;font-size:12px">自動化ワークロードでマシン容量がどのように使用されているかについての明確な分析情報を取得します。 フローが依存しているマシンと、そのパフォーマンスを把握できます。 つまり、容量をよりスマートに計画し、アイドル時間を短縮し、インフラストラクチャを最大限に活用できます。</span></td><td>一般提供済み（2026-09）</td><td>日本 2026-09</td></tr>
+<tr><td>Power Automate</td><td><b>データ取り込みのための正規化スキーマインポートのサポートを入手しましょう</b><br><span style="color:#57606a;font-size:12px">既存のデータ パイプラインまたはデータ メッシュ内のデータ製品をお持ちのお客様は、ほとんどの場合、スター スキーマなどの正規化された効率的な形式にこだわりたいと考えています。 現在、Power Automate プロセス マイニングでは、カーディナリティが小さい属性が重複する単一テーブルフォームにイベント ログを変換する必要があります。 スター スキーマのサポートにより、ストレージ ボリュームが…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>フロー チャート ビューを使用してデスクトップ フローを視覚化する</b><br><span style="color:#57606a;font-size:12px">ユーザーがデスクトップ フローの完全な構造を視覚化できる場合、自動化の設計が大幅に容易になります。 フロー チャート ビューは、分岐、サブフロー、決定ポイント、実行パスをより深く理解し、迅速なオンボードを可能にし、フロー構築エラーを減らすのに役立ちます。 ロジックをより明確に表現することで、チームはより効果的に共同作業を行い、問題のトラブルシューティングを迅速に行い、自信を持って自動化資産をスケ…</span></td><td>プレビュー中（2026-08～）</td><td>日本 2026-08</td></tr>
+<tr><td>Power Automate</td><td><b>デスクトップ フローを直接スケジュールする</b><br><span style="color:#57606a;font-size:12px">現在、デスクトップ フローのスケジュール設定には、間接的で複雑なセットアップが必要です。ユーザーはスケジュール トリガーを使用してクラウド フローを作成し、デスクトップ フローに接続し、コンピューターまたはマシン グループを個別に構成する必要があります。 このプロセスにより、摩擦が増し、重複が発生し、実行がスケジュールされている内容、実行されるタイミング、実行場所を理解しにくくなります。 この複…</span></td><td>プレビュー中（2026-08～）</td><td>日本 2026-08</td></tr>
+<tr><td>Power Automate</td><td><b>オブジェクト中心のプロセス マイニング データを Microsoft Fabric セマンティック モデルにエクスポートする</b><br><span style="color:#57606a;font-size:12px">Microsoft Fabricに発行すると、データ サイロが分解され、組織全体のプロセス分析情報の影響が増幅されます。 チームは、プロセス分析をスタンドアロン ツールで分離するのではなく、オブジェクト中心のプロセス メトリックと、財務データ、運用 KPI、顧客情報、その他のエンタープライズ データ ソースをFabricの統合プラットフォーム内でブレンドできるようになりました。 つまり、ビジネス…</span></td><td>一般提供済み（2026-08）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>デスクトップ フローでPowerPointプレゼンテーションを自動化する</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、デスクトップ フロー内の日常的なPowerPointタスクを自動化できます。 手動作業を削減し、プレゼンテーションの一貫性を保ち、最も重要なことに集中するための時間を解放します。 さらに、プレゼンテーションの作成をより広範なビジネス プロセスに簡単に統合できるため、よりスマートかつ迅速に作業できます。</span></td><td>プレビュー中（2026-07～）</td><td>―</td></tr>
+<tr><td>Power Automate</td><td><b>作業キュー項目を CSV にエクスポートする</b><br><span style="color:#57606a;font-size:12px">この機能を使用すると、Automation Center から CSV ファイルに作業キュー データをすばやくエクスポートできるため、分析の詳細を調べ、カスタム レポートを作成し、チーム間で分析情報を共有できます。 これにより、可視性を高め、コラボレーションを合理化し、よりスマートな意思決定をより迅速に行うことができます。</span></td><td>一般提供済み（2026-07）</td><td>―</td></tr>
+<tr><td>AI Builder</td><td><b>コネクタを使用してプロンプト ビルダーにエンタープライズナレッジを追加する</b><br><span style="color:#57606a;font-size:12px">段階的な機能により、Microsoft Copilot Studioでのメッセージ消費が増加します。 AI プロンプトは、AI Builderの最も急速に成長している部分の 1 つです (+310% QoQ)。</span></td><td>プレビュー中（2025-06～）</td><td>―</td></tr>
+<tr><td>AI Builder</td><td><b>エージェントによるドキュメント処理効率の向上</b><br><span style="color:#57606a;font-size:12px">ドキュメント処理エージェントをMicrosoft Copilot Studioに統合することで、企業はドキュメント ワークフローを自動化および合理化できます。 この統合により、手動のデータ入力が減り、エラーが最小限に抑えられます。 請求書や契約書などのドキュメントから情報を迅速に抽出、分類、検証することで、エージェントは運用効率を高め、ビジネスルールへのコンプライアンスを確保します。</span></td><td>プレビュー中（2025-05～）</td><td>―</td></tr>
+<tr><td>AI Builder</td><td><b>迅速な評価で AI 主導の成果を最適化する</b><br><span style="color:#57606a;font-size:12px">AI Builderのプロンプト ビルダーのプロンプト精度スコアリング機能は、プロンプトの効果に関するデータを提供します。 これは、高レベルのテスト容易性を提供し、さらに重要なことに、プロンプトの結果を評価します。 この機能を使用すると、プロンプトの精度を改善および最適化する領域を見つけることができるため、AI 主導の結果がビジネス目標により一致します。</span></td><td>プレビュー中（2025-05～）</td><td>―</td></tr>
+</table>
+<p>リリース計画の対象外：SharePoint リスト（Microsoft Lists）（下の新機能情報を参照）</p>
+<div class="box"><b>新機能情報</b><ul>
+<li><a href="https://learn.microsoft.com/ja-jp/power-automate/whats-new" target="_blank" rel="noopener">Power Automate の新機能</a>（最終更新 2025-07-10）</li>
+</ul></div>
+<h2>付録B 学習リソース（Microsoft Learn）</h2>
+<table class="list"><tr><th>モジュール</th><th style="width:12%">所要時間</th><th style="width:22%">レベル</th></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/power-bi-copilot/" target="_blank" rel="noopener">Power BI 用 Copilot を使用して対話型レポートを作成する</a></td><td>26 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/clean-data-power-bi/" target="_blank" rel="noopener">Power BI でのデータのクリーンアップ、変換、および読み込み</a></td><td>121 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/get-data/" target="_blank" rel="noopener">Power BI でのデータの取得</a></td><td>106 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/describe-microsoft-power-platform-administration-governance/" target="_blank" rel="noopener">Microsoft Power Platform での管理とガバナンスについて説明する</a></td><td>40 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/get-started-flows/" target="_blank" rel="noopener">Power Automate に関する入門情報</a></td><td>62 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/manage-user-information/" target="_blank" rel="noopener">ユーザー情報を管理するためのフローの構築</a></td><td>23 分</td><td>beginner</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/ai-builder-power-automate/" target="_blank" rel="noopener">Power Automate で AI Builder を使用する</a></td><td>37 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/ai-builder-grounded-prompts/" target="_blank" rel="noopener">独自の Dataverse を使用して AI Builder プロンプトを作成する</a></td><td>34 分</td><td>intermediate</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/training/modules/get-started-with-ai-builder/" target="_blank" rel="noopener">AI Builder に関する入門情報</a></td><td>30 分</td><td>beginner</td></tr>
+</table>
+<h2>付録C 参照した公式ドキュメント</h2>
+<table class="list"><tr><th style="width:32%">ページ</th><th>目次上の場所</th><th style="width:11%">最終更新</th><th style="width:16%">照合結果</th></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/architecture/reference-architectures/vendor-invoice-integration" target="_blank" rel="noopener">power-platform/architecture/reference-architectures/vendor-invoice-integration</a></td><td></td><td></td><td>シナリオの出典</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/pricing-billing-skus" target="_blank" rel="noopener">Microsoft Power Platform のライセンスの概要</a></td><td>Power Platform &gt; Power Platform の管理 &gt; ライセンス &gt; Overview</td><td>2026-08-25</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/signup-question-and-answer" target="_blank" rel="noopener">組織内の Power Apps ライセンスの管理</a></td><td>Power Platform &gt; Power Platform の管理 &gt; ライセンス &gt; Power Apps のライセンス &gt; Power Apps ライセンスの管理</td><td>2024-04-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/create-environment" target="_blank" rel="noopener">Power Platform 管理センターで環境を作成および管理する</a></td><td>Power Platform &gt; Power Platform の管理 &gt; Environments &gt; 環境を管理する &gt; 環境の作成</td><td>2026-05-06</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/wp-data-loss-prevention" target="_blank" rel="noopener">データ ポリシー</a></td><td>Power Platform &gt; Power Platform の管理 &gt; セキュリティ &gt; データとプライバシー &gt; データ ポリシー &gt; データ ポリシー</td><td>2026-04-07</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/copilot/copilot-hub" target="_blank" rel="noopener">Power Platform でのCopilot導入の追跡、管理、スケーリング</a></td><td>Power Platform &gt; Power Platform の管理 &gt; Copilot &gt; Copilotの採用を追跡し、管理し、拡大する</td><td>2026-05-26</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/sharepoint/create-site-collection" target="_blank" rel="noopener">サイトを作成する</a></td><td>SharePoint および OneDrive &gt; サイトの管理 &gt; サイトを作成する</td><td>2026-06-24</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/overview-cloud" target="_blank" rel="noopener">クラウド フローの概要</a></td><td>クラウド フロー &gt; 概要</td><td>2026-07-24</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/ai-builder/model-types" target="_blank" rel="noopener">AI モデルとビジネス シナリオ</a></td><td>AI モデル &gt; AI モデルとビジネス シナリオ</td><td>2026-01-14</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/ai-builder/credit-management" target="_blank" rel="noopener">ライセンスとAI Builder クレジット</a></td><td>ライセンスと監視 &gt; ライセンスとAI Builder クレジット</td><td>2026-01-14</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-apps/maker/canvas-apps/sharepoint-list-integration-overview" target="_blank" rel="noopener">SharePoint Online をPower Appsの概要に統合する</a></td><td>キャンバス アプリ &gt; キャンバス アプリを作成する &gt; データを使用してアプリを作成する &gt; SharePointから &gt; 概要</td><td>2026-01-13</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/sharepoint/control-lists" target="_blank" rel="noopener">Microsoft Listsの制御設定</a></td><td>SharePoint および OneDrive &gt; リスト &gt; Microsoft リストを制御する</td><td>2025-04-22</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/sharepoint/customize-sharepoint-site-permissions" target="_blank" rel="noopener">SharePoint サイト権限</a></td><td>SharePoint および OneDrive &gt; 共有 &gt; 高度なアクセス許可のカスタマイズ &gt; サイトのアクセス許可をカスタマイズする</td><td>2026-05-07</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/create-cloud-flow-without-copilot" target="_blank" rel="noopener">Copilot を使用せずに最初のクラウド フローを作成する</a></td><td>クラウド フロー &gt; クラウド フローの作成 &gt; Copilot を使用せずに最初のクラウド フローを作成する</td><td>2025-07-18</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/get-started-with-cloud-flows" target="_blank" rel="noopener">チュートリアル: クラウド フローの利用を開始する</a></td><td>クラウド フロー &gt; クラウド フローの作成 &gt; チュートリアル: クラウド フローの使用を開始する</td><td>2026-01-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/sharepoint-overview" target="_blank" rel="noopener">SharePoint と Power Automate を使用してワークフローを構築する</a></td><td>クラウド フロー &gt; 他のアプリでフローを使用する &gt; SharePointでフローを使用する &gt; 概要</td><td>2025-06-25</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/run-scheduled-tasks" target="_blank" rel="noopener">スケジュールに従ってクラウド フローを実行する</a></td><td>クラウド フロー &gt; スケジュールされたクラウド フロー &gt; スケジュールに従ってクラウド フローを実行する</td><td>2026-01-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/add-condition" target="_blank" rel="noopener">クラウド フローに条件を追加する</a></td><td>クラウド フロー &gt; やり方 &gt; 条件の追加</td><td>2022-05-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/modern-approvals" target="_blank" rel="noopener">Power Automate での承認ワークフローを作成し、テストします</a></td><td>クラウド フロー &gt; 他のアプリでフローを使用する &gt; 承認にフローを使用する &gt; 単一承認</td><td>2026-08-19</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/sequential-modern-approvals" target="_blank" rel="noopener">Power Automate を使用してシーケンシャル承認を管理する</a></td><td>クラウド フロー &gt; 他のアプリでフローを使用する &gt; 承認にフローを使用する &gt; シーケンシャル承認を管理する</td><td>2025-12-04</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/connectors/office365" target="_blank" rel="noopener">Office 365 Outlook</a></td><td>コネクタのリファレンス &gt; Office 365 Outlook</td><td>2024-03-01</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/fix-flow-failures" target="_blank" rel="noopener">クラウド フローのトラブルシューティング</a></td><td>クラウド フロー &gt; トラブルシューティング &gt; クラウド フローのトラブルシューティング</td><td>2026-01-16</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/limits-and-config" target="_blank" rel="noopener">自動化フロー、スケジュールされたフロー、インスタント フローの制限事項</a></td><td>クラウド フロー &gt; 制限事項と構成</td><td>2026-07-17</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/ai-builder/create-form-processing-model" target="_blank" rel="noopener">ドキュメント処理カスタム モデルを作成する</a></td><td>AI モデル &gt; カスタム AI モデル &gt; ドキュメント処理 AI モデル &gt; ドキュメント処理モデルを作成する</td><td>2026-01-14</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/ai-builder/flow-invoice-processing" target="_blank" rel="noopener">Power Automate で請求書処理の構築済みモデルを使用する</a></td><td>Power AutomateでAI Builderを使用する &gt; Power Automateで事前構築済みのAI Builder モデルを使用する &gt; ドキュメント​ &gt; 請求書処理モデル</td><td>2026-01-14</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/create-team-flows" target="_blank" rel="noopener">クラウド フローを共有する</a></td><td>クラウド フロー &gt; クラウド フローを管理する &gt; フローを共有する</td><td>2026-08-19</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-platform/admin/analytics-common-data-service" target="_blank" rel="noopener">Microsoft Dataverse分析の表示とダウンロード</a></td><td>Power Platform &gt; Power Platform の管理 &gt; Analytics &gt; Dataverse 分析</td><td>2025-06-02</td><td>最新の目次で確認済み</td></tr>
+<tr><td><a href="https://learn.microsoft.com/ja-jp/power-automate/error-checker" target="_blank" rel="noopener">フロー チェッカーでエラーを見つけ、修正する</a></td><td>クラウド フロー &gt; トラブルシューティング &gt; フロー チェッカーでエラーを見つけ、修正する</td><td>2025-03-05</td><td>最新の目次で確認済み</td></tr>
+</table>
+<footer>画面の名称や配置は製品の更新で変わることがあります。各手順の公式ドキュメント（最終更新日付き）を併せて確認してください。<br>
+公式手順の抜粋は Microsoft Learn の該当ページから取得した要約です。正確な内容はリンク先を参照してください。</footer>
+</div></body></html>

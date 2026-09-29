@@ -1,0 +1,507 @@
+# =====================================================================
+# 業務シナリオ
+#   @scenario <コード>
+#     features: 使う機能群（, 区切り）
+#     presets:  希望の初期値（質問=選択肢 を ; 区切り）。画面で変更できる
+#   @sstep <シナリオ>.<キー>
+#     feature:  差し込む章（機能群）
+# =====================================================================
+
+@scenario EXPENSE
+category: 業務効率化例
+name: 経費精算の申請・承認
+sort: 10
+features: CANVAS_APP,CLOUD_FLOW,SP_LISTS
+presets: storage=sharepoint;notify=teams;device=both;users=internal
+summary: 紙・Excel で回している経費精算を、スマホからの申請 → 上長承認 → 経理確認までアプリとフローで回します。領収書の写真を添付でき、状況が一覧で追えます。
+effect: 申請の差し戻し・催促のメールが減り、承認までの日数と経理の転記作業を削減できます。
+
+@sstep EXPENSE.list
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: 経費申請リストの列を決める
+minutes: 30
+body:
+1. リスト「ExpenseRequest（経費申請）」を作り、次の列を用意する。
+   ・申請番号（タイトル列を名前変更）・申請者（ユーザー）・申請日（日付）
+   ・費目（選択肢: 交通費 / 宿泊費 / 会議費 / 消耗品費 / その他）
+   ・金額（数値・円）・利用日（日付）・支払先（1 行テキスト）・目的（複数行テキスト）
+   ・状態（選択肢: 下書き / 申請中 / 上長承認済み / 経理確認済み / 差し戻し）
+   ・承認者（ユーザー）・承認コメント（複数行テキスト）・経理確認日（日付）
+2. 領収書の画像はリスト アイテムの添付ファイルとして保存する。
+3. 状態・申請日・申請者にインデックスを付ける。
+check: 経理担当者が、状態が「上長承認済み」の申請だけを一覧で確認できること。
+
+@sstep EXPENSE.app
+feature: CANVAS_APP
+phase: 2
+sort: 45
+title: 申請画面に領収書の撮影・添付を付ける
+minutes: 45
+body:
+1. 編集フォームに「添付ファイル」カードを表示し、スマホではカメラで撮影した写真を添付できるようにする。
+2. 金額に上限チェック（例: 1 件 10 万円超は事前申請番号を必須）を入れる。
+3. 「申請する」ボタンで状態を「申請中」にして保存し、下書き保存ボタンと分ける。
+check: スマホで領収書を撮影して申請でき、リストのアイテムに画像が添付されていること。
+
+@sstep EXPENSE.flow
+feature: CLOUD_FLOW
+phase: 3
+sort: 15
+title: 金額で承認経路を分ける
+minutes: 45
+body:
+1. トリガー条件で「状態 = 申請中」のときだけ起動する。
+2. 金額 5 万円未満は上長のみ、5 万円以上は上長 → 部長の順番で承認を依頼する。
+3. 承認されたら状態を「上長承認済み」にして経理チャネルに通知、却下なら「差し戻し」にしてコメントを申請者へ返す。
+check: 金額 3 万円と 8 万円のテスト申請で、承認経路の違いが確認できること。
+
+@scenario LEAVE
+category: 業務効率化例
+name: 休暇・各種届出のワークフロー
+sort: 20
+features: CANVAS_APP,CLOUD_FLOW,SP_LISTS
+presets: storage=sharepoint;notify=both;users=internal
+summary: 休暇届・時間外申請・住所変更届などの届出を 1 つのアプリで受け付け、種類ごとの承認経路で処理します。承認されると Outlook の予定表にも登録します。
+effect: 紙の回覧・押印をなくし、届出の状況確認や集計を即時に行えます。
+
+@sstep LEAVE.list
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: 届出リストと届出種類マスタを作る
+minutes: 30
+body:
+1. 届出種類マスタ（届出名・承認段数・人事確認の要否）をリストで作る。
+2. 届出リストに、届出種類（参照）・開始日時・終了日時・理由・状態・承認者 を用意する。
+3. 休暇の残日数は勤怠システムを正とし、このリストでは管理しない（二重管理を避ける）。
+check: 届出種類を追加するだけで、アプリの選択肢に反映されること。
+
+@sstep LEAVE.calendar
+feature: CLOUD_FLOW
+phase: 3
+sort: 25
+title: 承認後に予定表へ登録する
+minutes: 20
+body:
+1. 承認後、［Office 365 Outlook - イベントの作成 (V4)］で申請者の予定表に「休暇」を登録する（予定の公開方法は「外出中」）。
+2. チームの共有予定表（グループの予定表）にも登録すると、メンバーの不在が一目でわかる。
+check: 承認後に申請者の予定表に休暇が表示されること。
+
+@scenario ASSET
+category: 業務効率化例
+name: 備品・貸出物の管理
+sort: 30
+features: CANVAS_APP,SP_LISTS,CLOUD_FLOW
+presets: storage=sharepoint;notify=mail;device=both
+summary: PC・プロジェクター・社用車などの貸出物を、アプリで予約・貸出・返却し、返却期限を過ぎたら自動でリマインドします。
+effect: 所在不明や二重予約をなくし、台帳の更新漏れを防げます。
+
+@sstep ASSET.list
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: 備品台帳と貸出記録の 2 つのリストに分ける
+minutes: 30
+body:
+1. 備品台帳（管理番号・品名・分類・保管場所・状態: 利用可 / 貸出中 / 修理中）を作る。
+2. 貸出記録（備品: 参照・借用者・貸出日・返却予定日・返却日）を作る。
+3. 備品ラベルに管理番号の QR コードを貼る運用にすると、アプリのバーコード スキャナーで読み取れる。
+check: 1 つの備品に対して、複数回の貸出記録を登録・参照できること。
+
+@sstep ASSET.scan
+feature: CANVAS_APP
+phase: 2
+sort: 45
+title: QR コードで貸出・返却を登録する
+when: device=mobile,both
+minutes: 30
+body:
+1. バーコード リーダー コントロールを配置し、読み取った管理番号で備品台帳を検索する。
+2. 備品の状態に応じて「貸出」「返却」ボタンを切り替える。
+3. 返却時は貸出記録の返却日と備品の状態を同時に更新する（Patch を 2 回、またはフローで一括）。
+check: スマホで QR コードを読み取り、貸出と返却が 3 タップ以内で完了すること。
+
+@sstep ASSET.remind
+feature: CLOUD_FLOW
+phase: 3
+sort: 15
+title: 返却期限切れを毎朝リマインドする
+doc: power-automate/create-sharepoint-reminder-flows
+minutes: 30
+body:
+1. スケジュール済みフロー（毎朝 9 時・平日）で、返却日が空で返却予定日が今日より前の貸出記録を取得する（フィルター クエリを使う）。
+2. 借用者ごとに期限切れの一覧をメールで送る。
+3. 1 週間以上の延滞は管理者にも通知する。
+check: 返却予定日を過去にしたテスト データで、翌朝にリマインドが届くこと。
+
+@scenario DAILY_REPORT
+category: 業務効率化例
+name: 日報・作業報告の収集と集計
+sort: 40
+features: CANVAS_APP,SP_LISTS,POWER_BI
+presets: storage=sharepoint;device=mobile;notify=teams
+summary: 現場からスマホで日報（作業内容・時間・写真）を入力し、Power BI で部署別・案件別の工数を自動集計します。
+effect: Excel 日報の回収・転記・集計の手間をなくし、工数の偏りを早く把握できます。
+
+@sstep DAILY_REPORT.list
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: 日報リストを「1 行 = 1 作業」で設計する
+minutes: 30
+body:
+1. 1 日分を 1 行にせず、作業ごとに 1 行（日付・報告者・案件・作業区分・作業時間・内容）にする（集計しやすくなる）。
+2. 案件・作業区分はマスタ リストを参照し、表記ゆれを防ぐ。
+3. 写真は添付ファイル、または画像列に保存する。
+check: 1 日に 3 件の作業を登録し、Power BI で案件別に合計できる形になっていること。
+
+@sstep DAILY_REPORT.bi
+feature: POWER_BI
+phase: 2
+sort: 25
+title: 工数集計レポートを作る
+minutes: 60
+body:
+1. 案件別・作業区分別・担当者別の作業時間を積み上げ棒グラフで表示する。
+2. 日報の未提出者を把握するため、報告者マスタと突き合わせた「未提出一覧」ページを作る。
+3. 更新は 1 日 2 回（昼・夕方）に設定する。
+check: 前日分の日報が、翌朝のレポートに反映されていること。
+
+@scenario INVOICE_OCR
+category: データ活用・AI
+name: 請求書の読み取りと転記の自動化
+sort: 50
+features: AI_BUILDER,CLOUD_FLOW,SP_LISTS
+presets: storage=sharepoint;license=premium;ai=yes;notify=teams
+summary: メールや共有フォルダーに届いた請求書 PDF を AI Builder で読み取り、取引先・金額・支払期日をリストへ自動登録して、経理担当者の確認待ちにします。
+effect: 請求書の手入力と照合の時間を削減し、支払期日の見落としを防げます。
+
+@sstep INVOICE_OCR.list
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: 受領請求書リストと保管ライブラリを作る
+minutes: 30
+body:
+1. ドキュメント ライブラリ「受領請求書」を作り、受け取った PDF を保存する（ファイル名は受領日＋取引先）。
+2. 請求書リストに、取引先名・請求番号・請求日・支払期日・税込金額・消費税額・読み取り信頼度・確認状態・ファイルへのリンク を用意する。
+3. 取引先マスタを作り、読み取った取引先名と照合できるようにする。
+check: PDF とリストの行が 1 対 1 でリンクされていること。
+
+@sstep INVOICE_OCR.flow
+feature: CLOUD_FLOW
+phase: 3
+sort: 15
+title: 受信メールの添付から読み取りを起動する
+doc: power-automate/email-triggers
+minutes: 45
+body:
+1. トリガー「新しいメールが届いたとき (V3)」で、請求書受付用の共有メールボックス・添付ファイルありを条件にする。
+2. 添付ファイルごとにライブラリへ保存し、AI Builder の請求書処理で項目を抽出する。
+3. 信頼度 0.8 未満の項目がある場合は確認状態を「要確認」にし、経理チャネルへ通知する。
+4. 同じ請求番号が既に登録されていれば「重複の疑い」として通知する。
+check: 請求書付きメールを送ると、リストに行が追加され、低信頼度のものに通知が届くこと。
+
+@scenario RPA_ENTRY
+category: 業務効率化例
+name: 基幹システムへの定型入力の自動化（RPA）
+sort: 60
+features: DESKTOP_FLOW,CLOUD_FLOW
+presets: license=premium;notify=teams;onprem=no
+summary: Excel の一覧を見ながら基幹システム（API の無い業務アプリ）へ手入力している作業を、デスクトップ フローで自動化し、結果を Teams に報告します。
+effect: 繰り返しの入力作業と入力ミスを削減し、担当者を確認・例外対応に集中させられます。
+
+@sstep RPA_ENTRY.input
+feature: DESKTOP_FLOW
+phase: 2
+sort: 15
+title: 入力元 Excel の形式を固定する
+minutes: 30
+body:
+1. 入力元 Excel の列名・列順・シート名を固定し、テンプレートとして配布する（形式が変わると RPA が止まる）。
+2. 処理状況を書き戻す列（処理結果・処理日時・エラー内容）を追加する。
+3. 入力値のチェック（必須・桁数・日付）は Excel 側の入力規則で先に行う。
+check: テンプレート以外の形式のファイルを渡したとき、フローが処理前にエラーとして止まること。
+
+@sstep RPA_ENTRY.report
+feature: CLOUD_FLOW
+phase: 3
+sort: 25
+title: 処理結果を Teams に報告する
+minutes: 20
+body:
+1. デスクトップ フローの出力（処理件数・エラー件数・エラー一覧）をクラウド フローで受け取る。
+2. 担当チャネルに結果を投稿し、エラーがあれば担当者をメンションする。
+check: エラーを含むテスト データで、Teams に件数とエラー内容が投稿されること。
+
+@scenario FAQ_BOT
+category: データ活用・AI
+name: 社内 FAQ・ヘルプデスク エージェント
+sort: 70
+features: COPILOT_STUDIO,SP_LISTS,CLOUD_FLOW
+presets: storage=sharepoint;notify=teams;ai=yes;users=internal
+summary: 総務・人事・IT の規程や FAQ を根拠に、Teams 上で従業員の質問に答えるエージェントを作ります。解決しない質問は問い合わせとして登録し担当者に回します。
+effect: 定型的な問い合わせ対応の件数を減らし、担当部署が個別対応に集中できます。
+
+@sstep FAQ_BOT.faq
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: FAQ リストと問い合わせリストを作る
+minutes: 30
+body:
+1. FAQ リスト（質問・回答・分類・担当部署・更新日・公開: はい/いいえ）を作る。
+2. 問い合わせリスト（質問者・質問内容・分類・状態・回答・対応者）を作る。
+3. FAQ の更新担当者と更新頻度を決める。
+check: FAQ リストに 20 件以上の質問と回答が登録されていること。
+
+@sstep FAQ_BOT.escalate
+feature: COPILOT_STUDIO
+phase: 2
+sort: 35
+title: 解決しない質問を問い合わせとして登録する
+minutes: 45
+body:
+1. 「担当者に問い合わせる」トピックを作り、質問内容と分類を聞き取る。
+2. エージェント フローで問い合わせリストに登録し、担当部署の Teams チャネルに通知する。
+3. 受付番号を質問者に返し、回答は担当者から Teams で連絡する。
+check: エージェントで「担当者に聞きたい」と入力すると、問い合わせが登録され受付番号が返ること。
+
+@scenario INQUIRY
+category: 顧客・営業
+name: 顧客からの問い合わせ（ケース）管理
+sort: 80
+features: D365_CS,CLOUD_FLOW,POWER_BI
+presets: storage=dataverse;license=premium;notify=mail;scale=medium
+summary: メール・電話で受けた顧客の問い合わせを Dynamics 365 Customer Service のケースで管理し、キュー振り分け・SLA・ナレッジで対応品質をそろえます。
+effect: 対応漏れ・たらい回しを防ぎ、対応状況と期限を管理者が常に把握できます。
+
+@sstep INQUIRY.bi
+feature: POWER_BI
+phase: 2
+sort: 25
+title: 問い合わせ分析レポートを作る
+minutes: 60
+body:
+1. Dataverse に接続し、ケース（incident）テーブルから件数・分類・解決時間を取り込む。
+2. 分類別件数の推移、SLA 違反率、担当者別の対応件数を表示する。
+3. 問い合わせの多い分類は、ナレッジ記事や製品改善のテーマとして共有する。
+check: 月次の問い合わせ件数が Customer Service のビューの件数と一致すること。
+
+@scenario SALES_PIPE
+category: 顧客・営業
+name: 営業案件・パイプライン管理
+sort: 90
+features: D365_SALES,POWER_BI
+presets: storage=dataverse;license=premium;device=both;scale=medium
+summary: 営業担当者ごとの Excel で管理している商談を Dynamics 365 Sales に集約し、段階別の見込み金額と受注予測を可視化します。
+effect: 商談状況の報告作業を減らし、受注予測の精度と営業会議の質を上げられます。
+
+@sstep SALES_PIPE.rule
+feature: D365_SALES
+phase: 2
+sort: 35
+title: 案件入力のルールを決める
+minutes: 30
+body:
+1. 各ステージの定義（例: 提案 = 見積提出済み）と、確度の付け方を文書化する。
+2. 受注予定日・見込み売上の更新頻度（毎週金曜まで など）を決める。
+3. 営業会議ではダッシュボードだけを見る運用にし、別資料を作らない。
+check: 営業担当者全員が同じ基準でステージと確度を入力できること。
+
+@scenario FIELD_MAINT
+category: 現場・モバイル
+name: 設備点検・保守作業の現場報告
+sort: 100
+features: D365_FS,POWER_BI
+presets: storage=dataverse;license=premium;device=mobile;scale=medium
+summary: 定期点検・故障修理の作業指示を Dynamics 365 Field Service で技術者に割り当て、スマホで作業報告（点検結果・写真・署名）まで完結させます。
+effect: 紙の作業報告書の回収・転記をなくし、設備ごとの点検履歴をすぐに参照できます。
+
+@sstep FIELD_MAINT.asset
+feature: D365_FS
+phase: 2
+sort: 25
+title: 顧客の設備（資産）を登録する
+minutes: 60
+body:
+1. 顧客ごとに、保守対象の設備（型式・設置場所・設置日・保証期限）を顧客資産として登録する。
+2. 定期点検が必要な設備は、契約（Agreement）で点検周期を設定し、作業指示書を自動生成する。
+check: 設備を開くと、過去の作業指示書と点検結果の履歴が表示されること。
+
+@scenario CANVAS_INSPECT
+category: 現場・モバイル
+name: 現場点検チェックリスト（Microsoft 365 の範囲）
+sort: 105
+features: CANVAS_APP,SP_LISTS,CLOUD_FLOW
+presets: storage=sharepoint;device=mobile;license=m365;notify=teams
+summary: Dynamics 365 を使わず、SharePoint リストとキャンバス アプリで点検チェックリストを作ります。異常があれば写真付きで Teams に即時通知します。
+effect: 追加ライセンスなしで紙の点検表を電子化し、異常の連絡を早くできます。
+
+@sstep CANVAS_INSPECT.list
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: 点検項目マスタと点検結果リストを作る
+minutes: 30
+body:
+1. 点検項目マスタ（設備種別・点検項目・判定基準・表示順）を作る。
+2. 点検結果リスト（点検日・点検者・設備・点検項目・判定: 良 / 否・メモ・写真）を作る。
+3. 設備台帳（設備番号・設置場所・種別）を作り、QR コードを設備に貼る。
+check: 設備種別を選ぶと、その点検項目だけが表示される構成になっていること。
+
+@sstep CANVAS_INSPECT.alert
+feature: CLOUD_FLOW
+phase: 3
+sort: 15
+title: 「否」判定を写真付きで即時通知する
+minutes: 30
+body:
+1. 点検結果リストに判定「否」の行が作成されたらフローを起動する（トリガー条件で判定を絞る）。
+2. 添付写真を取得し、アダプティブ カードで設備名・点検項目・メモ・写真を Teams に投稿する。
+check: 「否」を登録すると 1 分以内に Teams へ写真付きで通知されること。
+
+@scenario PORTAL_APPLY
+category: 顧客・営業
+name: 社外向け申込受付ポータル
+sort: 110
+features: POWER_PAGES,DATAVERSE,CLOUD_FLOW
+presets: storage=dataverse;users=external;license=premium;notify=mail
+summary: 顧客・取引先からの申込（資料請求・見積依頼・イベント参加など）を Power Pages のフォームで受け付け、Dataverse に登録して社内担当者に通知します。
+effect: メールや電話での受付・転記をなくし、申込状況を申込者本人もサイトで確認できます。
+
+@sstep PORTAL_APPLY.table
+feature: DATAVERSE
+phase: 2
+sort: 15
+title: 申込テーブルを設計する
+minutes: 40
+body:
+1. 申込テーブル（申込番号: オートナンバー・申込種別・申込者: 取引先担当者参照・内容・希望日・状態）を作る。
+2. 申込者はサイトの会員（取引先担当者 contact）と関連付け、本人の申込だけを表示できるようにする。
+3. 個人情報の保持期間を決め、期限を過ぎたデータの削除手順を用意する。
+check: サイトから登録した申込が、申込者の取引先担当者に関連付いていること。
+
+@sstep PORTAL_APPLY.notify
+feature: CLOUD_FLOW
+phase: 3
+sort: 15
+title: 申込受付メールと社内通知を送る
+minutes: 30
+body:
+1. 申込テーブルに行が追加されたらフローを起動する。
+2. 申込者に受付完了メール（申込番号・内容の控え）を送り、社内担当者に新規申込を通知する。
+3. 状態が「対応完了」になったら申込者に完了のお知らせを送る。
+check: サイトから申し込むと、申込者と社内担当者の両方にメールが届くこと。
+
+@scenario CONTRACT
+category: 業務効率化例
+name: 契約更新期限のリマインド
+sort: 120
+features: SP_LISTS,CLOUD_FLOW
+presets: storage=sharepoint;notify=both;scale=small
+summary: 契約書の台帳を SharePoint リストで管理し、更新期限の 60 日前・30 日前に担当者と上長へ自動でリマインドします。
+effect: 自動更新・解約通知期限の見落としを防ぎ、契約条件の見直し時間を確保できます。
+
+@sstep CONTRACT.list
+feature: SP_LISTS
+phase: 2
+sort: 15
+title: 契約台帳リストを作る
+minutes: 30
+body:
+1. 契約台帳（契約名・取引先・契約開始日・契約終了日・解約通知期限・自動更新: はい/いいえ・担当者・契約書リンク）を作る。
+2. 契約書 PDF はドキュメント ライブラリに保存し、台帳からリンクする（閲覧できる人を限定する）。
+3. 「60 日以内に期限」ビューを作る（[今日]+60 との比較）。
+check: 期限が近い契約だけをビューで一覧できること。
+
+@sstep CONTRACT.flow
+feature: CLOUD_FLOW
+phase: 3
+sort: 15
+title: 期限の 60 日前・30 日前に通知する
+doc: power-automate/create-sharepoint-reminder-flows
+minutes: 30
+body:
+1. スケジュール済みフロー（毎朝）で、解約通知期限がちょうど 60 日後・30 日後の契約を取得する（addDays と formatDateTime で日付を作る）。
+2. 担当者に通知し、30 日前は上長にも通知する。
+3. 対応済みの契約は「対応状況」列を更新して、以降の通知を止める。
+check: 期限を調整したテスト データで、60 日前・30 日前の通知がそれぞれ届くこと。
+
+@scenario PROJECT
+category: 業務効率化例
+name: 案件・タスク進捗管理（台帳アプリ）
+sort: 130
+features: MODEL_APP,DATAVERSE,POWER_BI
+presets: storage=dataverse;license=premium;env=dedicated;scale=medium
+summary: 部門の案件とタスクを Dataverse とモデル駆動型アプリで一元管理し、段階の進み方と遅延を Power BI で見える化します。
+effect: Excel の案件台帳の版ずれをなくし、遅延案件を早く見つけられます。
+
+@sstep PROJECT.table
+feature: DATAVERSE
+phase: 2
+sort: 15
+title: 案件・タスク・担当者のテーブル構成を作る
+minutes: 45
+body:
+1. 案件テーブル（案件名・顧客・開始日・完了予定日・状態・責任者）とタスク テーブル（案件: 参照・タスク名・担当者・期限・進捗率・状態）を作る。
+2. 案件 1 件にタスクが複数、の 1 対多リレーションシップにし、案件を削除するとタスクも削除される設定にする。
+3. 案件の遅延判定（完了予定日 < 今日 かつ 状態 ≠ 完了）は数式列で作る。
+check: 案件のフォームにタスクのサブグリッドが表示され、遅延案件がビューで抽出できること。
+
+@scenario GOVERNANCE
+category: 情報システム・ガバナンス
+name: 市民開発の全社展開とガバナンス
+sort: 140
+features: ALM,CANVAS_APP,CLOUD_FLOW
+presets: env=alm;scale=large;license=unknown
+summary: 現場の従業員がアプリ・フローを作る「市民開発」を全社に広げるため、環境戦略・データ ポリシー・ALM・利用状況の監視をそろえます。
+effect: 野良アプリ・情報漏えいのリスクを抑えながら、現場の改善を継続的に増やせます。
+
+@sstep GOVERNANCE.env_strategy
+feature: ALM
+phase: 1
+sort: 15
+title: 環境戦略とルールを文書にする
+doc: power-platform/guidance/adoption/environment-strategy
+minutes: 90
+body:
+1. 個人の試行（既定の環境）・部門の正式業務（部門環境）・全社システム（開発/テスト/本番）の 3 層で、作ってよい場所を定義する。
+2. 既定の環境の名前を「個人の生産性」などに変え、正式業務に使わないことを周知する。
+3. 環境の作成を管理者に限定し、申請制にする（申請フォームとフローを用意する）。
+check: 作成者向けの「どこで何を作ってよいか」の 1 ページ資料ができていること。
+
+@sstep GOVERNANCE.coe
+feature: ALM
+phase: 5
+sort: 20
+title: 作成物の棚卸しと作成者コミュニティを運営する
+doc: power-platform/guidance/adoption/coe
+minutes: 60
+body:
+1. 管理センターの分析・インベントリ（またはセンター オブ エクセレンス（CoE）スターター キット）で、全環境のアプリ・フロー・作成者を定期的に棚卸しする。
+2. 所有者不在・長期未使用の作成物を整理する。
+3. 作成者向けの社内コミュニティ（Teams チーム）で事例共有・質問対応を行い、優れた作成物を表彰する。
+check: 四半期ごとの棚卸し結果と、コミュニティの活動記録が残っていること。
+
+@scenario SMB_ERP
+category: 顧客・営業
+name: 中小規模の販売・購買・会計の一元化
+sort: 150
+features: D365_BC,POWER_BI
+presets: license=premium;scale=small
+summary: 販売・購買・在庫・会計を別々の Excel や会計ソフトで管理している中小規模の組織が、Business Central で一元化します。
+effect: 二重入力と月次締めの作業を減らし、売上・利益・在庫をリアルタイムに把握できます。
+
+@sstep SMB_ERP.bi
+feature: POWER_BI
+phase: 2
+sort: 25
+title: Business Central のデータで経営レポートを作る
+minutes: 60
+body:
+1. Power BI Desktop の［データを取得］で Dynamics 365 Business Central に接続し、売上・仕入・在庫のデータを取り込む。
+2. 月次の売上・粗利・在庫回転を表示するページを作る。
+check: 月次の売上合計が Business Central の試算表と一致すること。
