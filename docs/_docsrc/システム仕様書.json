@@ -1,0 +1,3828 @@
+{
+ "system": "Power Platform 構築手順ナビ",
+ "doc": "システム仕様書",
+ "subtitle": "最新の公式仕様をボタンで取り込み、機能群またはシナリオと希望から Power Platform の構築手順書を作る Windows アプリ",
+ "out": "../システム仕様書.pdf",
+ "cover": [
+  [
+   "版数",
+   "第 1.0 版"
+  ],
+  [
+   "発行日",
+   "2026-10-25"
+  ],
+  [
+   "対象",
+   "Power Platform 構築手順ナビ (PpNavi.App / PpNavi.Core)"
+  ],
+  [
+   "動作環境",
+   "Windows 10 / 11・.NET 10・SQL Server 2022 Express"
+  ],
+  [
+   "作成",
+   "ソースコードと実画面から作成"
+  ]
+ ],
+ "history": [
+  [
+   "第 1.0 版",
+   "2026-10-25",
+   "初版"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "システム概要",
+   "sections": [
+    {
+     "title": "目的",
+     "blocks": [
+      {
+       "p": "Power Platform の最新の公式仕様を内部 (SQL Server) に取り込み、利用者の希望 (機能群またはシナリオ + 前提の質問) に応じた構築手順書を、公式ドキュメントとの照合結果つきで作る。"
+      }
+     ]
+    },
+    {
+     "title": "対象業務と利用者",
+     "blocks": [
+      {
+       "items": [
+        [
+         "対象業務",
+         "Power Apps / Power Automate / Dynamics 365 / SharePoint リストほかの構築計画・手順書づくり"
+        ],
+        [
+         "利用者",
+         "Power Platform の構築を担当する人 (1 台の PC で使う)。アカウント・権限の区別は無い"
+        ],
+        [
+         "利用形態",
+         "デスクトップ アプリ + ローカルの SQL Server Express"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "範囲と前提",
+     "blocks": [
+      {
+       "items": [
+        [
+         "対象",
+         "PpNavi.App・PpNavi.Core・PpNavi.Tests・db\\01_schema.sql・seed\\*.txt・build\\*.ps1"
+        ],
+        [
+         "対象外",
+         "Power Platform への実際の構築・デプロイ、Microsoft のサインインを要する情報"
+        ],
+        [
+         "前提",
+         "取得先は認証不要の公開情報。最新仕様の取得はボタン操作のときだけ (自動実行・定期実行は無い)"
+        ]
+       ],
+       "head": "区分"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "システム構成",
+   "sections": [
+    {
+     "title": "構成図",
+     "blocks": [
+      {
+       "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 380\" font-family=\"Yu Gothic UI, Meiryo\" font-size=\"12.5\">\n<defs><marker id=\"a\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" fill=\"#52606d\"/></marker></defs>\n<rect x=\"10\" y=\"10\" width=\"470\" height=\"360\" rx=\"8\" fill=\"#f7f9fb\" stroke=\"#9aa5b1\"/><text x=\"24\" y=\"32\" fill=\"#52606d\">利用者の Windows PC</text>\n<rect x=\"30\" y=\"45\" width=\"210\" height=\"200\" rx=\"6\" fill=\"#eaf4ee\" stroke=\"#2f7d5b\"/><text x=\"42\" y=\"65\" font-weight=\"bold\" fill=\"#1b5e43\">PpNavi.App (WinForms)</text>\n<g fill=\"#1f2933\"><text x=\"42\" y=\"88\">MainForm (7 タブ・メニュー・状態バー)</text><text x=\"42\" y=\"108\">Views: 取込 / 機能群 / シナリオ /</text><text x=\"42\" y=\"126\">手順書 / 調べる / 候補 / 内容更新</text>\n<text x=\"42\" y=\"148\">Controls: WishPanel・GuideBrowser</text><text x=\"42\" y=\"170\">UiTheme</text><text x=\"42\" y=\"200\">appsettings.json</text><text x=\"42\" y=\"218\">seed\\*.txt (手順テンプレート)</text></g>\n<rect x=\"255\" y=\"45\" width=\"210\" height=\"200\" rx=\"6\" fill=\"#eef3fa\" stroke=\"#4a6fa5\"/><text x=\"267\" y=\"65\" font-weight=\"bold\" fill=\"#2f4f9a\">PpNavi.Core</text>\n<g fill=\"#1f2933\"><text x=\"267\" y=\"88\">Services (取込・候補・内容更新)</text><text x=\"267\" y=\"108\">Seed (読み取り・検査・同期)</text><text x=\"267\" y=\"128\">Spec (取得と解析)</text>\n<text x=\"267\" y=\"148\">Generation (条件式・組み立て)</text><text x=\"267\" y=\"168\">Export (HTML / MD / TXT)</text><text x=\"267\" y=\"188\">Repositories・Data (SQL)</text><text x=\"267\" y=\"208\">Models</text></g>\n<path d=\"M240,145 L255,145\" stroke=\"#52606d\" stroke-width=\"1.5\" marker-end=\"url(#a)\"/>\n<rect x=\"30\" y=\"270\" width=\"200\" height=\"85\" rx=\"6\" fill=\"#fdf3e6\" stroke=\"#b7791f\"/><text x=\"42\" y=\"292\" font-weight=\"bold\" fill=\"#8a5a12\">SQL Server 2022 Express</text>\n<g fill=\"#1f2933\"><text x=\"42\" y=\"312\">.\\SQLEXPRESS / PpBuildNaviDb</text><text x=\"42\" y=\"330\">22 表 (マスタ・最新仕様・候補・</text><text x=\"42\" y=\"346\">内容更新・手順書)</text></g>\n<rect x=\"255\" y=\"270\" width=\"210\" height=\"85\" rx=\"6\" fill=\"#fdf3e6\" stroke=\"#b7791f\"/><text x=\"267\" y=\"292\" font-weight=\"bold\" fill=\"#8a5a12\">ファイル</text>\n<g fill=\"#1f2933\"><text x=\"267\" y=\"312\">手順書の保存 (HTML / MD / TXT)</text><text x=\"267\" y=\"330\">手順の更新の JSON 入出力</text><text x=\"267\" y=\"346\">既定のブラウザーで開く</text></g>\n<path d=\"M330,245 L150,270\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#a)\"/><path d=\"M360,245 L360,270\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#a)\"/>\n<rect x=\"510\" y=\"45\" width=\"235\" height=\"310\" rx=\"8\" fill=\"#f2f0fa\" stroke=\"#6b5fa8\"/><text x=\"522\" y=\"68\" font-weight=\"bold\" fill=\"#4b3f8a\">インターネット (認証不要の公開情報)</text>\n<g fill=\"#ffffff\" stroke=\"#6b5fa8\"><rect x=\"522\" y=\"82\" width=\"211\" height=\"56\" rx=\"4\"/><rect x=\"522\" y=\"148\" width=\"211\" height=\"40\" rx=\"4\"/><rect x=\"522\" y=\"198\" width=\"211\" height=\"40\" rx=\"4\"/><rect x=\"522\" y=\"248\" width=\"211\" height=\"40\" rx=\"4\"/><rect x=\"522\" y=\"298\" width=\"211\" height=\"44\" rx=\"4\"/></g>\n<g fill=\"#1f2933\" font-size=\"11.5\"><text x=\"530\" y=\"100\">learn.microsoft.com/ja-jp/…/toc.json</text><text x=\"530\" y=\"118\">目次 (19 か所)・公開シナリオ集 (3)</text><text x=\"530\" y=\"134\">ページ本文 (手順が参照するページ)</text>\n<text x=\"530\" y=\"166\">learn.microsoft.com/api/catalog</text><text x=\"530\" y=\"182\">Learn モジュール</text><text x=\"530\" y=\"216\">learn.microsoft.com/api/search</text><text x=\"530\" y=\"232\">キーワード検索 (⑥)</text>\n<text x=\"530\" y=\"266\">releaseplans.microsoft.com/ja-JP</text><text x=\"530\" y=\"282\">リリース計画 (100 件/ページ)</text><text x=\"530\" y=\"316\">利用者が指定した公開ページ (⑥)</text><text x=\"530\" y=\"332\">HTTPS GET のみ</text></g>\n<path d=\"M465,120 L510,120\" stroke=\"#6b5fa8\" stroke-width=\"1.5\" marker-end=\"url(#a)\"/><text x=\"472\" y=\"38\" font-size=\"10.5\" fill=\"#4b3f8a\">ボタン操作時だけ接続</text>\n</svg>",
+       "cap": "システム構成",
+       "desc": "WinForms の App が Core を通じて SQL Server と公開 Web (Microsoft Learn・リリース プランナー) を使う。Web への接続は画面のボタン操作のときだけ。"
+      }
+     ]
+    },
+    {
+     "title": "技術スタック",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "内容"
+        ],
+        "rows": [
+         [
+          "言語・フレームワーク",
+          "C# (LangVersion latest)・.NET 10。App は net10.0-windows (WinForms、Designer を使わずコードで構築)、Core は net10.0"
+         ],
+         [
+          "DB アクセス",
+          "Microsoft.Data.SqlClient 7.1.0 (System.Security.Cryptography.Pkcs 10.0.13 を直接指定して脆弱性のある推移的依存を上書き)"
+         ],
+         [
+          "DB",
+          "SQL Server 2022 Express・PpBuildNaviDb (復旧モデル SIMPLE・AUTO_CLOSE OFF)"
+         ],
+         [
+          "HTTP",
+          "HttpClient (タイムアウト 60 秒・User-Agent PpBuildNavi/1.0・Accept-Language ja-JP・再試行あり)"
+         ],
+         [
+          "テスト",
+          "xUnit 2.9.3・Microsoft.NET.Test.Sdk 17.14.1"
+         ],
+         [
+          "表示",
+          "手順書は WebBrowser コントロール (IE 相当) で HTML を表示"
+         ]
+        ],
+        "widths": [
+         "38mm",
+         "142mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "ソリューションとフォルダー構成",
+     "blocks": [
+      {
+       "code": "PowerPlatformBuildNavi.sln\n├ db\\01_schema.sql         DB 定義 (22 表。何度流しても安全)\n├ seed\\*.txt               手順テンプレート (マスタの正)。起動時に DB へ同期\n├ src\\PpNavi.Core          画面に依存しない処理 (Data・Seed・Spec・Generation・Export・Repositories・Services・Models)\n├ src\\PpNavi.App           Windows フォーム (MainForm・Views・Controls・UiTheme)\n├ tests\\PpNavi.Tests       xUnit (223 件。DB テストは PpBuildNaviDb_Test を自動作成)\n├ build\\                   setup-database.ps1・create-shortcut.ps1・ui-e2e.ps1・publish\\・screenshots\\\n└ samples\\                 生成した手順書の実例 (5 種 × HTML / MD / TXT)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "機能仕様",
+   "sections": [
+    {
+     "title": "機能一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "機能 ID",
+         "機能",
+         "概要"
+        ],
+        "rows": [
+         [
+          "F-01",
+          "起動と seed 同期",
+          "設定の読み込み、DB 接続と表の確認、seed の SHA256 が変わっていれば DB へ全入替、止まった取込を閉じる"
+         ],
+         [
+          "F-02",
+          "最新仕様の取込",
+          "目次 (toc.json)・手順ページ本文・リリース計画・Learn モジュールを取得して DB へ反映、差分 (新規・削除・更新) とログを記録"
+         ],
+         [
+          "F-03",
+          "機能群から手順書作成",
+          "機能群と希望から手順書を組み立てて保存"
+         ],
+         [
+          "F-04",
+          "シナリオから手順書作成",
+          "シナリオの機能群・初期値・固有手順を加えて組み立てて保存"
+         ],
+         [
+          "F-05",
+          "手順書の表示・保存・削除",
+          "HTML 表示、HTML / Markdown / テキスト出力、ブラウザーで開く、削除"
+         ],
+         [
+          "F-06",
+          "最新仕様の検索",
+          "目次ページとリリース計画のキーワード・条件検索"
+         ],
+         [
+          "F-07",
+          "シナリオ候補の収集",
+          "公開シナリオ集・Learn 検索・URL 指定で候補を集め、機能群と希望を推定"
+         ],
+         [
+          "F-08",
+          "シナリオの追加・除外・削除",
+          "候補を u_scenario に追加、状態の変更、追加したシナリオの削除"
+         ],
+         [
+          "F-09",
+          "手順の内容更新",
+          "参照ページの本文を取り直し、基準ハッシュと照合、本文の更新・確認済み・seed に戻す"
+         ],
+         [
+          "F-10",
+          "更新の JSON 入出力",
+          "t_step_update の有効な更新を JSON に書き出し・読み込み"
+         ],
+         [
+          "F-11",
+          "seed の読み直し",
+          "メニューから強制的に同期"
+         ],
+         [
+          "F-12",
+          "接続情報・使い方・版の表示",
+          "メニューから表示"
+         ]
+        ],
+        "widths": [
+         "18mm",
+         "45mm",
+         "117mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "F-01 起動と seed 同期",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "rows": [
+         [
+          "入力",
+          "appsettings.json / 環境変数 PPNAVI_CONNECTION、seed\\*.txt"
+         ],
+         [
+          "処理",
+          "接続できなければメッセージを出して終了。m_feature が無ければ終了。SeedParser → SeedLoader で検査し、ハッシュ (m_seed_info) が違えばマスタ 10 表を入れ替える。CloseStaleRuns で running のまま残った取込を閉じる"
+         ],
+         [
+          "出力",
+          "マスタ表・メイン画面"
+         ],
+         [
+          "例外",
+          "seed の誤りは同期せずにメッセージを出して終了"
+         ]
+        ],
+        "widths": [
+         "20mm",
+         "160mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "F-02 最新仕様の取込",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "rows": [
+         [
+          "入力",
+          "取得元の選択 (空なら全部)・取得する内容 4 種"
+         ],
+         [
+          "処理",
+          "t_spec_run を開始 → 取得元ごとに toc.json を取得・解析して t_doc_page に MERGE (新規を数える) → 今回取れた取得元だけで消えたページに is_current=0 → 本文は並列 4 本で取得し ms.date・見出し・番号付き手順を保存 (前回と ms.date が違えば更新) → リリース計画を 100 件/ページで最大 60 ページ取得し、全ページそろったときだけ反映 → Learn カタログを製品ごとに取得"
+         ],
+         [
+          "出力",
+          "t_spec_run (status success / partial / failed / cancelled)・t_spec_run_log・t_doc_*・t_release_feature・t_learn_module"
+         ],
+         [
+          "例外",
+          "1 か所の失敗は ERROR ログとエラー数に数えて続行。404 は「ページが見つからない」で記録。中止は cancelled"
+         ]
+        ],
+        "widths": [
+         "20mm",
+         "160mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "F-03/04 手順書の組み立て",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "rows": [
+         [
+          "入力",
+          "機能群 or シナリオ・希望・最新仕様のスナップショット"
+         ],
+         [
+          "処理",
+          "希望は 既定値 → シナリオの初期値 → 画面の値 の順に上書き。機能群は 選択 → シナリオ → 希望による自動追加 → 前提 (requires) → 共通 の順に集める。条件式 (when) に合う手順とシナリオ固有手順を選び、章に分ける。各手順の参照ページを最新の目次と照合し、更新日・公式手順の抜粋を付け、注意ルールを評価する"
+         ],
+         [
+          "出力",
+          "GuideDocument を JSON にして t_guide に保存、④ を開く"
+         ],
+         [
+          "例外",
+          "機能群が 0 なら作らない"
+         ]
+        ],
+        "widths": [
+         "20mm",
+         "160mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "F-07 シナリオ候補の収集",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "rows": [
+         [
+          "入力",
+          "公開シナリオ集の取得元 / キーワード / URL"
+         ],
+         [
+          "処理",
+          "公開シナリオ集: m_case_source の toc.json の include 配下 (一覧ページを除く) の各ページの説明・最終更新日・見出しを取得。検索: Learn 検索 API を 25 件ずつ 50 件まで取得し、許可した場所・扱う Dynamics 365 アプリ・機能群を推定できるものだけ残して点数順に最大 30 件。URL: そのページの題名・説明・更新日を取得。FeatureGuesser で機能群 (m_feature.keywords) と希望の初期値を推定"
+         ],
+         [
+          "出力",
+          "t_scenario_candidate に MERGE (出典 URL で一意。状態は保持)"
+         ],
+         [
+          "例外",
+          "取得の失敗は件数に数えて続行。URL の形式違いは注意"
+         ]
+        ],
+        "widths": [
+         "20mm",
+         "160mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "F-09 手順の内容更新",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "rows": [
+         [
+          "入力",
+          "参照ページ (約 140)"
+         ],
+         [
+          "処理",
+          "本文だけを取り直し (目次・リリース計画は外す)、手順ごとに「番号付き手順 + 見出し」の SHA256 を t_step_review の基準と比べる。基準が無ければ登録 (ただし prev_ms_date≠ms_date なら基準を UNREVIEWED にして要確認)。更新本文は常に seed を土台に追記 / 置き換えで作る"
+         ],
+         [
+          "出力",
+          "t_step_update (履歴・有効 1 件)・t_step_review"
+         ],
+         [
+          "例外",
+          "照合の二重実行を防ぐ"
+         ]
+        ],
+        "widths": [
+         "20mm",
+         "160mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "画面仕様",
+   "sections": [
+    {
+     "title": "画面一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "画面 ID",
+         "クラス",
+         "ファイル (src/PpNavi.App/)",
+         "役割"
+        ],
+        "rows": [
+         [
+          "SC-01",
+          "MainForm",
+          "MainForm.cs",
+          "メイン画面・メニュー・見出し帯・状態バー・タブ"
+         ],
+         [
+          "SC-02",
+          "SpecUpdateView",
+          "Views/SpecUpdateView.cs",
+          "① 最新仕様の取込"
+         ],
+         [
+          "SC-03",
+          "FeatureSelectView",
+          "Views/FeatureSelectView.cs",
+          "② 機能群から選ぶ"
+         ],
+         [
+          "SC-04",
+          "ScenarioSelectView",
+          "Views/ScenarioSelectView.cs",
+          "③ シナリオから選ぶ"
+         ],
+         [
+          "SC-05",
+          "GuideView",
+          "Views/GuideView.cs",
+          "④ 構築手順書"
+         ],
+         [
+          "SC-06",
+          "SpecBrowserView",
+          "Views/SpecBrowserView.cs",
+          "⑤ 最新仕様を調べる"
+         ],
+         [
+          "SC-07",
+          "ScenarioCandidateView",
+          "Views/ScenarioCandidateView.cs",
+          "⑥ シナリオ候補"
+         ],
+         [
+          "SC-08",
+          "StepContentView",
+          "Views/StepContentView.cs",
+          "⑦ 手順の内容更新"
+         ],
+         [
+          "部品",
+          "ViewBase / AppState",
+          "Views/ViewBase.cs",
+          "タブの共通処理と画面間の通知 (取込完了・手順書作成・シナリオ変更・タブ切替)"
+         ],
+         [
+          "部品",
+          "WishPanel",
+          "Controls/WishPanel.cs",
+          "希望 9 問のドロップダウンと説明"
+         ],
+         [
+          "部品",
+          "GuideBrowser",
+          "Controls/GuideBrowser.cs",
+          "手順書の HTML 表示 (新しい窓を止めて既定のブラウザーで開く)"
+         ],
+         [
+          "部品",
+          "UiTheme",
+          "UiTheme.cs",
+          "色・フォント・見出し・ボタンの体裁"
+         ]
+        ],
+        "widths": [
+         "14mm",
+         "38mm",
+         "58mm",
+         "70mm"
+        ]
+       }
+      },
+      {
+       "p": "各画面の項目は機能説明書を参照。"
+      }
+     ]
+    },
+    {
+     "title": "画面遷移",
+     "blocks": [
+      {
+       "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 300\" font-family=\"Yu Gothic UI, Meiryo\" font-size=\"13\">\n<defs><marker id=\"b\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" fill=\"#52606d\"/></marker></defs>\n<g fill=\"#eef3fa\" stroke=\"#4a6fa5\" stroke-width=\"1.4\"><rect x=\"20\" y=\"120\" width=\"140\" height=\"44\" rx=\"6\"/><rect x=\"220\" y=\"40\" width=\"150\" height=\"44\" rx=\"6\"/><rect x=\"220\" y=\"120\" width=\"150\" height=\"44\" rx=\"6\"/>\n<rect x=\"440\" y=\"80\" width=\"140\" height=\"44\" rx=\"6\"/><rect x=\"220\" y=\"210\" width=\"150\" height=\"44\" rx=\"6\"/><rect x=\"440\" y=\"210\" width=\"150\" height=\"44\" rx=\"6\"/><rect x=\"620\" y=\"140\" width=\"125\" height=\"44\" rx=\"6\"/></g>\n<g text-anchor=\"middle\" fill=\"#1f2933\"><text x=\"90\" y=\"147\">① 最新仕様の取込</text><text x=\"295\" y=\"67\">② 機能群から選ぶ</text><text x=\"295\" y=\"147\">③ シナリオから選ぶ</text>\n<text x=\"510\" y=\"107\">④ 構築手順書</text><text x=\"295\" y=\"237\">⑥ シナリオ候補</text><text x=\"515\" y=\"237\">⑦ 手順の内容更新</text><text x=\"682\" y=\"167\">⑤ 最新仕様を調べる</text></g>\n<g stroke=\"#52606d\" stroke-width=\"1.3\" fill=\"none\" marker-end=\"url(#b)\"><path d=\"M160,135 L220,70\"/><path d=\"M160,142 L220,142\"/><path d=\"M370,62 L440,95\"/><path d=\"M370,140 L440,110\"/>\n<path d=\"M260,164 L260,210\"/><path d=\"M330,210 L330,164\"/><path d=\"M160,155 L620,160\"/><path d=\"M160,158 C300,280 400,270 440,240\"/></g>\n<g font-size=\"11\" fill=\"#52606d\"><text x=\"380\" y=\"70\">［構築手順を作成］</text><text x=\"380\" y=\"150\">［このシナリオで…］</text><text x=\"160\" y=\"195\">［公開情報から候補を探す…］</text><text x=\"338\" y=\"195\">［シナリオとして追加］</text>\n<text x=\"460\" y=\"178\">取り込んだ仕様を使う</text></g>\n<text x=\"20\" y=\"20\" font-size=\"11\" fill=\"#52606d\">すべてのタブはいつでも上のタブで切り替えられる。矢印はボタンによる自動の切替と、データの流れを表す。</text></svg>",
+       "cap": "画面遷移",
+       "desc": "AppState のイベントで、手順書の作成時に ④、候補を探すボタンで ⑥ に切り替える。シナリオの追加・削除は ③ の一覧を読み直し、取込の完了は見出し帯と状態バーを更新する。"
+      }
+     ]
+    },
+    {
+     "title": "入力の検証規則",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "画面",
+         "規則"
+        ],
+        "rows": [
+         [
+          "①",
+          "目次の取得元を 1 つ以上 (目次を取る場合)、取得する内容を 1 つ以上"
+         ],
+         [
+          "②",
+          "機能群を 1 つ以上。表題は空なら自動"
+         ],
+         [
+          "⑥ 検索",
+          "キーワードは必須"
+         ],
+         [
+          "⑥ URL",
+          "http:// または https:// で始まる"
+         ],
+         [
+          "⑥ 追加",
+          "シナリオ名・分類・概要・機能群 1 つ以上・出典 URL (必須)"
+         ],
+         [
+          "⑦ JSON 読込",
+          "マスタに無い手順キーは飛ばして件数を報告"
+         ],
+         [
+          "seed",
+          "存在しない機能群・質問・選択肢、書式違い、重複キーはエラー (同期しない)"
+         ]
+        ],
+        "widths": [
+         "28mm",
+         "152mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "データ仕様",
+   "sections": [
+    {
+     "title": "テーブル一覧",
+     "blocks": [
+      {
+       "p": "データベース PpBuildNaviDb に 22 表を持つ。接頭辞 m_ はマスタ (seed から同期・手で編集しない)、t_ は取得・生成したデータ、u_ は利用者が追加したデータ。"
+      },
+      {
+       "table": {
+        "head": [
+         "表",
+         "説明",
+         "列数"
+        ],
+        "rows": [
+         [
+          "m_feature",
+          "機能群（Power Apps キャンバス / Power Automate クラウドフロー / Dynamics 365 Sales など）",
+          "13"
+         ],
+         [
+          "m_spec_source",
+          "最新仕様の取得元（Microsoft Learn の目次 JSON）",
+          "5"
+         ],
+         [
+          "m_question",
+          "希望 (質問)",
+          "4"
+         ],
+         [
+          "m_choice",
+          "希望の選択肢",
+          "7"
+         ],
+         [
+          "m_rule",
+          "選択の組み合わせで手順書の冒頭に出す注意",
+          "5"
+         ],
+         [
+          "m_step",
+          "機能群ごとの手順テンプレート",
+          "10"
+         ],
+         [
+          "m_scenario",
+          "業務シナリオ（業務効率化例など）",
+          "8"
+         ],
+         [
+          "m_scenario_step",
+          "シナリオ固有の手順（リストの列設計・承認経路など）",
+          "11"
+         ],
+         [
+          "m_seed_info",
+          "seed ファイルの取り込み記録（内容が変わったときだけ同期し直す）",
+          "4"
+         ],
+         [
+          "t_spec_run",
+          "最新仕様の取込 1 回分の記録 (状態・件数・メッセージ)",
+          "15"
+         ],
+         [
+          "t_spec_run_log",
+          "取込ごとのログ (INFO / WARN / ERROR)",
+          "5"
+         ],
+         [
+          "t_doc_page",
+          "公式ドキュメントのページ（目次から取得。本文の要点は手順で参照するページだけ取得）",
+          "16"
+         ],
+         [
+          "t_doc_heading",
+          "公式ページの見出し (手順で参照するページだけ)",
+          "4"
+         ],
+         [
+          "t_doc_step",
+          "公式ページ内の番号付き手順（ol > li の先頭段落）",
+          "4"
+         ],
+         [
+          "t_release_feature",
+          "リリース計画（Dynamics 365 / Power Platform リリース プランナー）",
+          "17"
+         ],
+         [
+          "t_learn_module",
+          "Microsoft Learn のトレーニング モジュール（学習リソースとして付録に載せる）",
+          "11"
+         ],
+         [
+          "t_guide",
+          "生成した構築手順書 (内容は JSON で保持)",
+          "14"
+         ],
+         [
+          "m_case_source",
+          "公開シナリオ集の取得元（Learn の目次のうち、指定した場所の配下を候補にする）",
+          "5"
+         ],
+         [
+          "t_scenario_candidate",
+          "見つけたシナリオ候補。出典 URL ごとに 1 行。追加・除外の状態を持つ",
+          "13"
+         ],
+         [
+          "u_scenario",
+          "利用者が候補から追加したシナリオ（seed の同期で消えないよう別表。出典 URL は必須）",
+          "13"
+         ],
+         [
+          "t_step_review",
+          "手順ごとに「最後に確認した公式ページの内容」を覚えておき、次の取得で変わったかを判定する",
+          "5"
+         ],
+         [
+          "t_step_update",
+          "手順本文の更新履歴。is_active = 1 の行が手順書に使われる（無ければ seed の本文）",
+          "12"
+         ]
+        ],
+        "widths": [
+         "45mm",
+         "120mm",
+         "15mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "m_feature",
+     "blocks": [
+      {
+       "p": "機能群（Power Apps キャンバス / Power Automate クラウドフロー / Dynamics 365 Sales など）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "feature_code",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "機能群コード"
+         ],
+         [
+          "brand",
+          "nvarchar(60)",
+          "不可",
+          "",
+          "",
+          "製品の分類名"
+         ],
+         [
+          "name",
+          "nvarchar(120)",
+          "不可",
+          "",
+          "",
+          "名前"
+         ],
+         [
+          "summary",
+          "nvarchar(1000)",
+          "不可",
+          "",
+          "",
+          "概要"
+         ],
+         [
+          "license_note",
+          "nvarchar(1000)",
+          "可",
+          "",
+          "",
+          "ライセンスの説明"
+         ],
+         [
+          "release_products",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "リリース計画の製品名（| 区切り）"
+         ],
+         [
+          "catalog_product",
+          "varchar(80)",
+          "可",
+          "",
+          "",
+          "Learn カタログの製品 ID"
+         ],
+         [
+          "whats_new_doc",
+          "nvarchar(300)",
+          "可",
+          "",
+          "",
+          "新機能のページキー"
+         ],
+         [
+          "requires",
+          "varchar(200)",
+          "可",
+          "",
+          "",
+          "前提となる機能群（, 区切り）"
+         ],
+         [
+          "selectable",
+          "bit",
+          "不可",
+          "",
+          "1",
+          "画面で選べるか"
+         ],
+         [
+          "is_premium",
+          "bit",
+          "不可",
+          "",
+          "0",
+          "Premium ライセンスが要るか"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ],
+         [
+          "keywords",
+          "nvarchar(600)",
+          "可",
+          "",
+          "",
+          "既存 DB には ALTER TABLE で追加 (機能群を推定するキーワード)"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (feature_code)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_spec_source",
+     "blocks": [
+      {
+       "p": "最新仕様の取得元（Microsoft Learn の目次 JSON）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "source_code",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "取得元コード"
+         ],
+         [
+          "feature_code",
+          "varchar(40)",
+          "可",
+          "",
+          "",
+          "機能群コード"
+         ],
+         [
+          "name",
+          "nvarchar(120)",
+          "不可",
+          "",
+          "",
+          "名前"
+         ],
+         [
+          "toc_path",
+          "nvarchar(300)",
+          "不可",
+          "",
+          "",
+          "例: power-automate  → https://learn.microsoft.com/ja-jp/power-automate/toc.json"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (source_code)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_question",
+     "blocks": [
+      {
+       "p": "希望 (質問)"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "question_code",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "質問コード"
+         ],
+         [
+          "text",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "文言"
+         ],
+         [
+          "help",
+          "nvarchar(1000)",
+          "可",
+          "",
+          "",
+          "説明"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (question_code)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_choice",
+     "blocks": [
+      {
+       "p": "希望の選択肢"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "question_code",
+          "varchar(40)",
+          "不可",
+          "PK FK",
+          "",
+          "質問コード"
+         ],
+         [
+          "choice_code",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "選択肢コード"
+         ],
+         [
+          "text",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "文言"
+         ],
+         [
+          "is_default",
+          "bit",
+          "不可",
+          "",
+          "0",
+          "既定の選択肢か"
+         ],
+         [
+          "adds_feature",
+          "varchar(200)",
+          "可",
+          "",
+          "",
+          "この選択肢を選ぶと自動で加わる機能群（, 区切り）"
+         ],
+         [
+          "is_premium",
+          "bit",
+          "不可",
+          "",
+          "0",
+          "Premium ライセンスが要るか"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (question_code, choice_code)",
+        "外部キー: question_code → m_question(question_code)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_rule",
+     "blocks": [
+      {
+       "p": "選択の組み合わせで手順書の冒頭に出す注意"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "rule_key",
+          "varchar(60)",
+          "不可",
+          "PK",
+          "",
+          "注意ルールのキー"
+         ],
+         [
+          "level",
+          "nvarchar(20)",
+          "不可",
+          "",
+          "",
+          "重要度 / ログの水準"
+         ],
+         [
+          "when_expr",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "",
+          "条件式"
+         ],
+         [
+          "message",
+          "nvarchar(1000)",
+          "不可",
+          "",
+          "",
+          "メッセージ"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (rule_key)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_step",
+     "blocks": [
+      {
+       "p": "機能群ごとの手順テンプレート"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "step_key",
+          "varchar(80)",
+          "不可",
+          "PK",
+          "",
+          "例: CANVAS_APP.create"
+         ],
+         [
+          "feature_code",
+          "varchar(40)",
+          "不可",
+          " FK",
+          "",
+          "機能群コード"
+         ],
+         [
+          "phase",
+          "tinyint",
+          "不可",
+          "",
+          "",
+          "1 事前準備 / 2 構築 / 3 設定・連携 / 4 テスト・展開 / 5 運用"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ],
+         [
+          "title",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "題名"
+         ],
+         [
+          "when_expr",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "例: storage=sharepoint;license!=m365"
+         ],
+         [
+          "doc_ref",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "Learn のページキー（例: power-automate/add-condition）または https URL"
+         ],
+         [
+          "minutes",
+          "int",
+          "不可",
+          "",
+          "0",
+          "作業時間の目安 (分)"
+         ],
+         [
+          "body",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "",
+          "本文"
+         ],
+         [
+          "check_text",
+          "nvarchar(2000)",
+          "可",
+          "",
+          "",
+          "確認ポイント"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (step_key)",
+        "外部キー: feature_code → m_feature(feature_code)",
+        "索引 IX_m_step_feature: (feature_code, phase, sort_no)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_scenario",
+     "blocks": [
+      {
+       "p": "業務シナリオ（業務効率化例など）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "scenario_code",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "シナリオコード"
+         ],
+         [
+          "category",
+          "nvarchar(60)",
+          "不可",
+          "",
+          "",
+          "分類"
+         ],
+         [
+          "name",
+          "nvarchar(120)",
+          "不可",
+          "",
+          "",
+          "名前"
+         ],
+         [
+          "summary",
+          "nvarchar(1000)",
+          "不可",
+          "",
+          "",
+          "概要"
+         ],
+         [
+          "effect",
+          "nvarchar(1000)",
+          "可",
+          "",
+          "",
+          "期待できる効果"
+         ],
+         [
+          "features",
+          "varchar(400)",
+          "不可",
+          "",
+          "",
+          "使う機能群（, 区切り）"
+         ],
+         [
+          "presets",
+          "varchar(400)",
+          "可",
+          "",
+          "",
+          "希望の初期値（例: storage=sharepoint;notify=teams）"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (scenario_code)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_scenario_step",
+     "blocks": [
+      {
+       "p": "シナリオ固有の手順（リストの列設計・承認経路など）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "step_key",
+          "varchar(80)",
+          "不可",
+          "PK",
+          "",
+          "手順キー"
+         ],
+         [
+          "scenario_code",
+          "varchar(40)",
+          "不可",
+          " FK",
+          "",
+          "シナリオコード"
+         ],
+         [
+          "feature_code",
+          "varchar(40)",
+          "不可",
+          "",
+          "",
+          "どの機能群の章に差し込むか"
+         ],
+         [
+          "phase",
+          "tinyint",
+          "不可",
+          "",
+          "",
+          "工程 (1〜5)"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ],
+         [
+          "title",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "題名"
+         ],
+         [
+          "when_expr",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "条件式"
+         ],
+         [
+          "doc_ref",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "参照する公式ページ"
+         ],
+         [
+          "minutes",
+          "int",
+          "不可",
+          "",
+          "0",
+          "作業時間の目安 (分)"
+         ],
+         [
+          "body",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "",
+          "本文"
+         ],
+         [
+          "check_text",
+          "nvarchar(2000)",
+          "可",
+          "",
+          "",
+          "確認ポイント"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (step_key)",
+        "外部キー: scenario_code → m_scenario(scenario_code)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_seed_info",
+     "blocks": [
+      {
+       "p": "seed ファイルの取り込み記録（内容が変わったときだけ同期し直す）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "seed_key",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "seed の識別"
+         ],
+         [
+          "seed_hash",
+          "varchar(80)",
+          "不可",
+          "",
+          "",
+          "seed の SHA256"
+         ],
+         [
+          "summary",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "概要"
+         ],
+         [
+          "loaded_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "取り込んだ日時"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (seed_key)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_spec_run",
+     "blocks": [
+      {
+       "p": "最新仕様の取込 1 回分の記録 (状態・件数・メッセージ)"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "run_id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "",
+          "取込の番号"
+         ],
+         [
+          "started_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "開始日時"
+         ],
+         [
+          "finished_at",
+          "datetime2(0)",
+          "可",
+          "",
+          "",
+          "終了日時"
+         ],
+         [
+          "status",
+          "varchar(20)",
+          "不可",
+          "",
+          "",
+          "running / success / partial / failed / cancelled"
+         ],
+         [
+          "options",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "取込の条件"
+         ],
+         [
+          "toc_pages",
+          "int",
+          "不可",
+          "",
+          "0",
+          "目次のページ数"
+         ],
+         [
+          "new_pages",
+          "int",
+          "不可",
+          "",
+          "0",
+          "新規ページ数"
+         ],
+         [
+          "removed_pages",
+          "int",
+          "不可",
+          "",
+          "0",
+          "削除ページ数"
+         ],
+         [
+          "detail_pages",
+          "int",
+          "不可",
+          "",
+          "0",
+          "本文を取得したページ数"
+         ],
+         [
+          "changed_pages",
+          "int",
+          "不可",
+          "",
+          "0",
+          "更新されたページ数"
+         ],
+         [
+          "release_features",
+          "int",
+          "不可",
+          "",
+          "0",
+          "リリース計画の件数"
+         ],
+         [
+          "new_features",
+          "int",
+          "不可",
+          "",
+          "0",
+          "新しいリリース計画の件数"
+         ],
+         [
+          "modules",
+          "int",
+          "不可",
+          "",
+          "0",
+          "Learn モジュール数"
+         ],
+         [
+          "error_count",
+          "int",
+          "不可",
+          "",
+          "0",
+          "エラー数"
+         ],
+         [
+          "message",
+          "nvarchar(max)",
+          "可",
+          "",
+          "",
+          "メッセージ"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (run_id)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_spec_run_log",
+     "blocks": [
+      {
+       "p": "取込ごとのログ (INFO / WARN / ERROR)"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "log_id",
+          "bigint IDENTITY",
+          "不可",
+          "PK",
+          "",
+          "ログの番号"
+         ],
+         [
+          "run_id",
+          "int",
+          "不可",
+          " FK",
+          "",
+          "取込の番号"
+         ],
+         [
+          "logged_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "記録日時"
+         ],
+         [
+          "level",
+          "varchar(10)",
+          "不可",
+          "",
+          "",
+          "重要度 / ログの水準"
+         ],
+         [
+          "message",
+          "nvarchar(2000)",
+          "不可",
+          "",
+          "",
+          "メッセージ"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (log_id)",
+        "外部キー: run_id → t_spec_run(run_id) ON DELETE CASCADE",
+        "索引 IX_t_spec_run_log_run: (run_id, log_id)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_doc_page",
+     "blocks": [
+      {
+       "p": "公式ドキュメントのページ（目次から取得。本文の要点は手順で参照するページだけ取得）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "page_key",
+          "nvarchar(400)",
+          "不可",
+          "PK",
+          "",
+          "例: power-automate/add-condition（小文字・末尾スラッシュ無し）"
+         ],
+         [
+          "source_code",
+          "varchar(40)",
+          "不可",
+          "",
+          "",
+          "取得元コード"
+         ],
+         [
+          "toc_title",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "",
+          "目次の題名"
+         ],
+         [
+          "breadcrumb",
+          "nvarchar(1200)",
+          "不可",
+          "",
+          "",
+          "目次上の場所"
+         ],
+         [
+          "url",
+          "nvarchar(800)",
+          "不可",
+          "",
+          "",
+          "URL"
+         ],
+         [
+          "is_current",
+          "bit",
+          "不可",
+          "",
+          "1",
+          "最新の目次 / 計画にあるか"
+         ],
+         [
+          "first_seen_run",
+          "int",
+          "不可",
+          "",
+          "",
+          "最初に見た取込"
+         ],
+         [
+          "last_seen_run",
+          "int",
+          "不可",
+          "",
+          "",
+          "最後に見た取込"
+         ],
+         [
+          "page_title",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "ページの題名"
+         ],
+         [
+          "description",
+          "nvarchar(1200)",
+          "可",
+          "",
+          "",
+          "説明"
+         ],
+         [
+          "ms_date",
+          "date",
+          "可",
+          "",
+          "",
+          "公式の最終更新日"
+         ],
+         [
+          "prev_ms_date",
+          "date",
+          "可",
+          "",
+          "",
+          "前回の最終更新日"
+         ],
+         [
+          "updated_at",
+          "datetime2(0)",
+          "可",
+          "",
+          "",
+          "更新日時"
+         ],
+         [
+          "git_url",
+          "nvarchar(800)",
+          "可",
+          "",
+          "",
+          "GitHub のソース URL"
+         ],
+         [
+          "detail_fetched_at",
+          "datetime2(0)",
+          "可",
+          "",
+          "",
+          "本文を取得した日時"
+         ],
+         [
+          "detail_status",
+          "nvarchar(200)",
+          "可",
+          "",
+          "",
+          "本文取得の状態"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (page_key)",
+        "索引 IX_t_doc_page_source: (source_code, is_current)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_doc_heading",
+     "blocks": [
+      {
+       "p": "公式ページの見出し (手順で参照するページだけ)"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "page_key",
+          "nvarchar(400)",
+          "不可",
+          "PK FK",
+          "",
+          "ページキー"
+         ],
+         [
+          "seq",
+          "int",
+          "不可",
+          "PK",
+          "",
+          "連番"
+         ],
+         [
+          "level",
+          "tinyint",
+          "不可",
+          "",
+          "",
+          "重要度 / ログの水準"
+         ],
+         [
+          "text",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "",
+          "文言"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (page_key, seq)",
+        "外部キー: page_key → t_doc_page(page_key) ON DELETE CASCADE"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_doc_step",
+     "blocks": [
+      {
+       "p": "公式ページ内の番号付き手順（ol > li の先頭段落）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "page_key",
+          "nvarchar(400)",
+          "不可",
+          "PK FK",
+          "",
+          "ページキー"
+         ],
+         [
+          "seq",
+          "int",
+          "不可",
+          "PK",
+          "",
+          "連番"
+         ],
+         [
+          "heading",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "見出し"
+         ],
+         [
+          "text",
+          "nvarchar(1000)",
+          "不可",
+          "",
+          "",
+          "文言"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (page_key, seq)",
+        "外部キー: page_key → t_doc_page(page_key) ON DELETE CASCADE"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_release_feature",
+     "blocks": [
+      {
+       "p": "リリース計画（Dynamics 365 / Power Platform リリース プランナー）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "release_plan_id",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "リリース計画の ID"
+         ],
+         [
+          "product_name",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "製品名"
+         ],
+         [
+          "feature_name",
+          "nvarchar(600)",
+          "不可",
+          "",
+          "",
+          "機能名"
+         ],
+         [
+          "investment_area",
+          "nvarchar(300)",
+          "可",
+          "",
+          "",
+          "分野"
+         ],
+         [
+          "enabled_for",
+          "nvarchar(300)",
+          "可",
+          "",
+          "",
+          "対象"
+         ],
+         [
+          "preview_date",
+          "date",
+          "可",
+          "",
+          "",
+          "プレビュー日"
+         ],
+         [
+          "ga_date",
+          "date",
+          "可",
+          "",
+          "",
+          "一般提供日"
+         ],
+         [
+          "preview_wave",
+          "nvarchar(60)",
+          "可",
+          "",
+          "",
+          "プレビューのリリース ウェーブ"
+         ],
+         [
+          "ga_wave",
+          "nvarchar(60)",
+          "可",
+          "",
+          "",
+          "一般提供のリリース ウェーブ"
+         ],
+         [
+          "business_value",
+          "nvarchar(max)",
+          "可",
+          "",
+          "",
+          "ビジネス価値"
+         ],
+         [
+          "feature_details",
+          "nvarchar(max)",
+          "可",
+          "",
+          "",
+          "機能の詳細"
+         ],
+         [
+          "japan_availability",
+          "nvarchar(100)",
+          "可",
+          "",
+          "",
+          "日本での提供時期"
+         ],
+         [
+          "japanese_available",
+          "nvarchar(100)",
+          "可",
+          "",
+          "",
+          "日本語の提供"
+         ],
+         [
+          "last_git_commit",
+          "date",
+          "可",
+          "",
+          "",
+          "最終更新"
+         ],
+         [
+          "is_current",
+          "bit",
+          "不可",
+          "",
+          "1",
+          "最新の目次 / 計画にあるか"
+         ],
+         [
+          "first_seen_run",
+          "int",
+          "不可",
+          "",
+          "",
+          "最初に見た取込"
+         ],
+         [
+          "last_seen_run",
+          "int",
+          "不可",
+          "",
+          "",
+          "最後に見た取込"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (release_plan_id)",
+        "索引 IX_t_release_feature_product: (product_name, is_current)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_learn_module",
+     "blocks": [
+      {
+       "p": "Microsoft Learn のトレーニング モジュール（学習リソースとして付録に載せる）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "uid",
+          "nvarchar(300)",
+          "不可",
+          "PK",
+          "",
+          "モジュールの UID"
+         ],
+         [
+          "product",
+          "varchar(80)",
+          "不可",
+          "PK",
+          "",
+          "製品 ID"
+         ],
+         [
+          "title",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "",
+          "題名"
+         ],
+         [
+          "summary",
+          "nvarchar(2000)",
+          "可",
+          "",
+          "",
+          "概要"
+         ],
+         [
+          "url",
+          "nvarchar(800)",
+          "不可",
+          "",
+          "",
+          "URL"
+         ],
+         [
+          "duration_minutes",
+          "int",
+          "不可",
+          "",
+          "",
+          "所要時間 (分)"
+         ],
+         [
+          "levels",
+          "nvarchar(200)",
+          "可",
+          "",
+          "",
+          "レベル"
+         ],
+         [
+          "roles",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "役割"
+         ],
+         [
+          "popularity",
+          "float",
+          "不可",
+          "",
+          "",
+          "人気度"
+         ],
+         [
+          "last_modified",
+          "datetime2(0)",
+          "可",
+          "",
+          "",
+          "最終更新日時"
+         ],
+         [
+          "last_seen_run",
+          "int",
+          "不可",
+          "",
+          "",
+          "最後に見た取込"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (uid, product)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_guide",
+     "blocks": [
+      {
+       "p": "生成した構築手順書 (内容は JSON で保持)"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "guide_id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "",
+          "手順書の番号"
+         ],
+         [
+          "title",
+          "nvarchar(300)",
+          "不可",
+          "",
+          "",
+          "題名"
+         ],
+         [
+          "mode",
+          "varchar(20)",
+          "不可",
+          "",
+          "",
+          "feature / scenario"
+         ],
+         [
+          "scenario_code",
+          "varchar(40)",
+          "可",
+          "",
+          "",
+          "シナリオコード"
+         ],
+         [
+          "features",
+          "varchar(600)",
+          "不可",
+          "",
+          "",
+          "機能群 (, 区切り)"
+         ],
+         [
+          "choices",
+          "varchar(600)",
+          "不可",
+          "",
+          "",
+          "希望 (q=a;…)"
+         ],
+         [
+          "spec_run_id",
+          "int",
+          "可",
+          "",
+          "",
+          "照合した取込"
+         ],
+         [
+          "spec_as_of",
+          "datetime2(0)",
+          "可",
+          "",
+          "",
+          "照合した最新仕様の日時"
+         ],
+         [
+          "chapter_count",
+          "int",
+          "不可",
+          "",
+          "",
+          "章数"
+         ],
+         [
+          "step_count",
+          "int",
+          "不可",
+          "",
+          "",
+          "手順数"
+         ],
+         [
+          "warning_count",
+          "int",
+          "不可",
+          "",
+          "",
+          "注意の数"
+         ],
+         [
+          "total_minutes",
+          "int",
+          "不可",
+          "",
+          "",
+          "作業時間の合計 (分)"
+         ],
+         [
+          "guide_json",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "",
+          "手順書の内容 (JSON)"
+         ],
+         [
+          "created_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "作成日時"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (guide_id)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "m_case_source",
+     "blocks": [
+      {
+       "p": "公開シナリオ集の取得元（Learn の目次のうち、指定した場所の配下を候補にする）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "source_code",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "取得元コード"
+         ],
+         [
+          "name",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "名前"
+         ],
+         [
+          "toc_path",
+          "nvarchar(300)",
+          "不可",
+          "",
+          "",
+          "目次の場所"
+         ],
+         [
+          "include",
+          "nvarchar(300)",
+          "不可",
+          "",
+          "",
+          "目次パスからの相対（, 区切り）例: reference-architectures/"
+         ],
+         [
+          "sort_no",
+          "int",
+          "不可",
+          "",
+          "",
+          "表示順"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (source_code)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_scenario_candidate",
+     "blocks": [
+      {
+       "p": "見つけたシナリオ候補。出典 URL ごとに 1 行。追加・除外の状態を持つ"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "candidate_id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "",
+          "候補の番号"
+         ],
+         [
+          "source_url",
+          "nvarchar(800)",
+          "不可",
+          "",
+          "",
+          "出典 URL"
+         ],
+         [
+          "source_kind",
+          "varchar(20)",
+          "不可",
+          "",
+          "",
+          "catalog = 公開シナリオ集 / search = キーワード検索"
+         ],
+         [
+          "source_name",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "取得元の名前（例: アーキテクチャ センター / Microsoft Learn 検索）"
+         ],
+         [
+          "title",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "",
+          "題名"
+         ],
+         [
+          "category",
+          "nvarchar(300)",
+          "可",
+          "",
+          "",
+          "目次上の分類"
+         ],
+         [
+          "description",
+          "nvarchar(2000)",
+          "可",
+          "",
+          "",
+          "説明"
+         ],
+         [
+          "published_date",
+          "date",
+          "可",
+          "",
+          "",
+          "出典ページの最終更新日（ms.date など）"
+         ],
+         [
+          "search_keyword",
+          "nvarchar(200)",
+          "可",
+          "",
+          "",
+          "検索キーワード"
+         ],
+         [
+          "suggested_features",
+          "varchar(400)",
+          "可",
+          "",
+          "",
+          "本文から推定した機能群（, 区切り）"
+         ],
+         [
+          "status",
+          "varchar(20)",
+          "不可",
+          "",
+          "'new'",
+          "new / added / dismissed"
+         ],
+         [
+          "found_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "見つけた日時"
+         ],
+         [
+          "checked_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "確認した日時"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (candidate_id)",
+        "一意索引 UX_t_scenario_candidate_url: (source_url)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "u_scenario",
+     "blocks": [
+      {
+       "p": "利用者が候補から追加したシナリオ（seed の同期で消えないよう別表。出典 URL は必須）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "scenario_code",
+          "varchar(40)",
+          "不可",
+          "PK",
+          "",
+          "U0001 など"
+         ],
+         [
+          "candidate_id",
+          "int",
+          "可",
+          " FK",
+          "",
+          "候補の番号"
+         ],
+         [
+          "category",
+          "nvarchar(60)",
+          "不可",
+          "",
+          "",
+          "分類"
+         ],
+         [
+          "name",
+          "nvarchar(120)",
+          "不可",
+          "",
+          "",
+          "名前"
+         ],
+         [
+          "summary",
+          "nvarchar(2000)",
+          "不可",
+          "",
+          "",
+          "概要"
+         ],
+         [
+          "effect",
+          "nvarchar(1000)",
+          "可",
+          "",
+          "",
+          "期待できる効果"
+         ],
+         [
+          "features",
+          "varchar(400)",
+          "不可",
+          "",
+          "",
+          "機能群 (, 区切り)"
+         ],
+         [
+          "presets",
+          "varchar(400)",
+          "可",
+          "",
+          "",
+          "希望の初期値"
+         ],
+         [
+          "source_url",
+          "nvarchar(800)",
+          "不可",
+          "",
+          "",
+          "出典 URL"
+         ],
+         [
+          "source_title",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "",
+          "出典の題名"
+         ],
+         [
+          "source_name",
+          "nvarchar(200)",
+          "可",
+          "",
+          "",
+          "取得元名"
+         ],
+         [
+          "source_date",
+          "date",
+          "可",
+          "",
+          "",
+          "出典の日付"
+         ],
+         [
+          "created_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "作成日時"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (scenario_code)",
+        "外部キー: candidate_id → t_scenario_candidate(candidate_id)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_step_review",
+     "blocks": [
+      {
+       "p": "手順ごとに「最後に確認した公式ページの内容」を覚えておき、次の取得で変わったかを判定する"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "step_key",
+          "varchar(80)",
+          "不可",
+          "PK",
+          "",
+          "手順キー"
+         ],
+         [
+          "doc_key",
+          "nvarchar(400)",
+          "不可",
+          "",
+          "",
+          "公式ページのキー"
+         ],
+         [
+          "baseline_hash",
+          "varchar(80)",
+          "不可",
+          "",
+          "",
+          "公式の手順・見出しのハッシュ"
+         ],
+         [
+          "baseline_date",
+          "date",
+          "可",
+          "",
+          "",
+          "そのときの公式の最終更新日（ms.date）"
+         ],
+         [
+          "reviewed_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "確認した日時"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (step_key)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "t_step_update",
+     "blocks": [
+      {
+       "p": "手順本文の更新履歴。is_active = 1 の行が手順書に使われる（無ければ seed の本文）"
+      },
+      {
+       "table": {
+        "head": [
+         "列",
+         "型",
+         "NULL",
+         "キー",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "update_id",
+          "int IDENTITY",
+          "不可",
+          "PK",
+          "",
+          "更新の番号"
+         ],
+         [
+          "step_key",
+          "varchar(80)",
+          "不可",
+          "",
+          "",
+          "手順キー"
+         ],
+         [
+          "mode",
+          "varchar(20)",
+          "不可",
+          "",
+          "",
+          "append = 公式手順を追記 / replace = 置き換え / manual = 手で編集 / import = JSON から"
+         ],
+         [
+          "title",
+          "nvarchar(200)",
+          "不可",
+          "",
+          "",
+          "題名"
+         ],
+         [
+          "body",
+          "nvarchar(max)",
+          "不可",
+          "",
+          "",
+          "本文"
+         ],
+         [
+          "check_text",
+          "nvarchar(2000)",
+          "可",
+          "",
+          "",
+          "確認ポイント"
+         ],
+         [
+          "doc_key",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "公式ページのキー"
+         ],
+         [
+          "doc_url",
+          "nvarchar(800)",
+          "可",
+          "",
+          "",
+          "公式ページの URL"
+         ],
+         [
+          "doc_date",
+          "date",
+          "可",
+          "",
+          "",
+          "反映した公式ページの最終更新日"
+         ],
+         [
+          "note",
+          "nvarchar(400)",
+          "可",
+          "",
+          "",
+          "メモ"
+         ],
+         [
+          "is_active",
+          "bit",
+          "不可",
+          "",
+          "1",
+          "手順書に使う版か"
+         ],
+         [
+          "created_at",
+          "datetime2(0)",
+          "不可",
+          "",
+          "SYSDATETIME()",
+          "作成日時"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "34mm",
+         "12mm",
+         "12mm",
+         "24mm",
+         "62mm"
+        ]
+       }
+      },
+      {
+       "ul": [
+        "主キー: (update_id)",
+        "索引 IX_t_step_update_step: (step_key, is_active)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "ER の関係",
+     "blocks": [
+      {
+       "ul": [
+        "m_choice.question_code → m_question、m_step.feature_code → m_feature、m_scenario_step.scenario_code → m_scenario (外部キー)",
+        "t_spec_run_log.run_id → t_spec_run、t_doc_heading / t_doc_step.page_key → t_doc_page (ON DELETE CASCADE)",
+        "u_scenario.candidate_id → t_scenario_candidate",
+        "外部キーを張らない関連: t_doc_page.source_code ↔ m_spec_source、t_step_review / t_step_update.step_key ↔ m_step / m_scenario_step、t_guide.scenario_code ↔ m_scenario / u_scenario、t_guide.spec_run_id ↔ t_spec_run"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "seed ファイルの形式",
+     "blocks": [
+      {
+       "p": "seed\\*.txt は「@種類 キー」で始まるブロックと「項目: 値」の行で書く (値が複数行なら次の行から続ける。# はコメント)。起動時 (またはメニューの読み直し) に検査して DB のマスタへ全入替する。"
+      },
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "内容",
+         "件数"
+        ],
+        "rows": [
+         [
+          "10_features.txt",
+          "@feature 機能群 / @source 目次の取得元 / @casesource 公開シナリオ集の取得元",
+          "16 / 19 / 3"
+         ],
+         [
+          "20_questions.txt",
+          "@question 希望 / @choice 選択肢 / @rule 注意ルール",
+          "9 / 27 / 7"
+         ],
+         [
+          "30_steps_common.txt",
+          "@step 手順テンプレート",
+          "20"
+         ],
+         [
+          "31_steps_data.txt",
+          "@step 手順テンプレート",
+          "16"
+         ],
+         [
+          "32_steps_apps.txt",
+          "@step 手順テンプレート",
+          "28"
+         ],
+         [
+          "33_steps_automate.txt",
+          "@step 手順テンプレート",
+          "24"
+         ],
+         [
+          "34_steps_ai_bi.txt",
+          "@step 手順テンプレート",
+          "23"
+         ],
+         [
+          "35_steps_d365.txt",
+          "@step 手順テンプレート",
+          "25"
+         ],
+         [
+          "40_scenarios.txt",
+          "@scenario シナリオ / @sstep シナリオ固有手順",
+          "16 / 29"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "110mm",
+         "30mm"
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "@step の項目",
+         "内容"
+        ],
+        "rows": [
+         [
+          "@step 機能群.キー",
+          "手順キー"
+         ],
+         [
+          "phase",
+          "1 事前準備 / 2 構築 / 3 設定・連携 / 4 テスト・展開 / 5 運用"
+         ],
+         [
+          "sort",
+          "表示順"
+         ],
+         [
+          "title",
+          "題名"
+         ],
+         [
+          "when",
+          "条件式 (; は AND、, は OR、!= は否定、feature=XXX で機能群の有無)"
+         ],
+         [
+          "doc",
+          "Learn のページキー (ja-jp/ 以降) または https URL"
+         ],
+         [
+          "minutes",
+          "作業時間の目安 (分)"
+         ],
+         [
+          "body",
+          "本文 (複数行)"
+         ],
+         [
+          "check",
+          "確認ポイント"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "140mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "設定ファイルと JSON",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "項目"
+        ],
+        "rows": [
+         [
+          "appsettings.json",
+          "ConnectionStrings.PpBuildNavi (接続文字列。既定は .\\SQLEXPRESS・PpBuildNaviDb・Windows 認証)"
+         ],
+         [
+          "手順の更新 JSON",
+          "更新した手順 (手順キー・方法・手順名・本文・確認ポイント・公式ページ・反映した公式の最終更新日 など t_step_update の有効な行)"
+         ],
+         [
+          "t_guide.guide_json",
+          "手順書 (GuideDocument) の全体。章・手順・注意・付録"
+         ]
+        ],
+        "widths": [
+         "45mm",
+         "135mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "外部インターフェース",
+   "sections": [
+    {
+     "title": "取得する Web の情報",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "内容",
+         "メソッド・URL",
+         "使い方"
+        ],
+        "rows": [
+         [
+          "目次",
+          "GET https://learn.microsoft.com/ja-jp/<場所>/toc.json",
+          "items / children / href / toc_title を読み、href を正規化してページキーにする (19 か所 + 公開シナリオ集 3)"
+         ],
+         [
+          "ページ本文",
+          "GET https://learn.microsoft.com/ja-jp/<ページキー>",
+          "ms.date・題名・説明・見出し・番号付き手順 (ol > li の先頭段落)・toc_rel を抽出"
+         ],
+         [
+          "リリース計画",
+          "GET https://releaseplans.microsoft.com/ja-JP/allreleaseplans/?page=N",
+          "100 件/ページ。日本での提供時期 (GeographicAreasDetails) と日本語 (LanguageAreasDetails) を取る"
+         ],
+         [
+          "Learn モジュール",
+          "GET https://learn.microsoft.com/api/catalog/?locale=ja-jp&type=modules&product=<ID>",
+          "題名・概要・URL・所要時間・レベル・役割・人気度"
+         ],
+         [
+          "Learn 検索",
+          "GET https://learn.microsoft.com/api/search?search=…&locale=ja-jp&$top=25&$skip=N",
+          "title・url・description・lastUpdatedDate・category・products"
+         ],
+         [
+          "URL 指定",
+          "GET 利用者が入れた URL",
+          "題名・説明・更新日"
+         ]
+        ],
+        "widths": [
+         "24mm",
+         "78mm",
+         "78mm"
+        ]
+       }
+      },
+      {
+       "p": "いずれも認証不要。HTTP 429 と 5xx・通信断・タイムアウトは 2^n 秒待って再試行し、回数を超えたら SpecFetchException にする。"
+      }
+     ]
+    },
+    {
+     "title": "コマンドライン引数・スクリプト",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "対象",
+         "引数",
+         "動作"
+        ],
+        "rows": [
+         [
+          "PpNavi.App.exe",
+          "--tab N",
+          "起動直後に N 番目 (1〜7) のタブを開く"
+         ],
+         [
+          "build\\setup-database.ps1",
+          "-Server (既定 .\\SQLEXPRESS)",
+          "sqlcmd -f 65001 で db\\01_schema.sql を実行 (何度でも安全)"
+         ],
+         [
+          "build\\create-shortcut.ps1",
+          "-Name (既定 Power Platform 構築手順ナビ)",
+          "build\\publish へ Release 発行し、デスクトップにショートカットを作る"
+         ],
+         [
+          "build\\ui-e2e.ps1",
+          "-SkipDownload・-DownloadTimeoutSeconds (既定 600)",
+          "アプリを起動し UI オートメーションで ①〜⑦ を通して操作・撮影する"
+         ],
+         [
+          "環境変数",
+          "PPNAVI_CONNECTION",
+          "接続文字列 (appsettings.json より優先)"
+         ],
+         [
+          "環境変数",
+          "PPNAVI_LIVE=1",
+          "テストで本物の Microsoft から取得する LiveSpecTests を有効にする"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "55mm",
+         "85mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "処理仕様",
+   "sections": [
+    {
+     "title": "条件式",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "書き方",
+         "意味"
+        ],
+        "rows": [
+         [
+          "storage=sharepoint",
+          "質問 storage の答えが sharepoint"
+         ],
+         [
+          "notify=teams,both",
+          "どちらか (OR)"
+         ],
+         [
+          "license!=m365",
+          "m365 以外"
+         ],
+         [
+          "feature=CLOUD_FLOW",
+          "手順書に機能群 CLOUD_FLOW が含まれる"
+         ],
+         [
+          "a=x;b=y",
+          "両方 (AND)"
+         ]
+        ],
+        "widths": [
+         "50mm",
+         "130mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "機能群の決め方と章立て",
+     "blocks": [
+      {
+       "ul": [
+        "機能群は 選択 → シナリオ → 希望の選択肢による自動追加 (adds_feature) → 前提 (requires) → 共通 (COMMON) の順に集め、並びはマスタの表示順。含めた理由を記録する",
+        "自動追加の例: 保存先 SharePoint → SharePoint リスト、保存先 Dataverse → Dataverse、社外の利用者 → Power Pages、3 環境 → ALM、モデル駆動型 → Dataverse (前提)",
+        "章: 事前準備 (phase 1) → 機能群ごとの構築 (phase 2・3、COMMON は「共通設定」) → テストと展開 (phase 4) → 運用と保守 (phase 5)。手順の無い章は出さず、番号は章-連番",
+        "追加したシナリオは事前準備の最初に「参考にした公開事例 (出典) を読み…」の手順を入れる"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "公式ドキュメントとの照合",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "状態",
+         "判定"
+        ],
+        "rows": [
+         [
+          "参照なし",
+          "doc が無い"
+         ],
+         [
+          "未照合",
+          "最新仕様が未取得"
+         ],
+         [
+          "確認済み (Found)",
+          "最新の目次にある"
+         ],
+         [
+          "目次から削除 (Removed)",
+          "以前の目次にあったが最新から消えた → 手順書の冒頭に「仕様変更」"
+         ],
+         [
+          "未検出 (Missing)",
+          "最新の目次に見つからない"
+         ],
+         [
+          "外部",
+          "Learn 以外の URL (照合しない)"
+         ],
+         [
+          "参考 (Reference)",
+          "追加したシナリオの出典 (目次に無くても警告しない)"
+         ]
+        ],
+        "widths": [
+         "45mm",
+         "135mm"
+        ]
+       }
+      },
+      {
+       "p": "前回の取込以降に ms.date が変わったページを参照する手順は「更新」として注意を出す。"
+      }
+     ]
+    },
+    {
+     "title": "取込の結果の判定",
+     "blocks": [
+      {
+       "ul": [
+        "エラー 0 → success (成功)、エラーありで 1 つ以上成功 → partial (一部失敗)、全部失敗 → failed (失敗)、中止 → cancelled (中止)",
+        "MarkRemoved は今回取れた取得元だけを対象にする (取得に失敗した取得元のページを「削除」扱いにしない)",
+        "新規件数は MERGE … OUTPUT $action で数える"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "シナリオ候補の絞り込み",
+     "blocks": [
+      {
+       "ul": [
+        "検索結果は ja-jp 直下の段で許可した場所のページだけ残し、Dynamics 365 は Sales・Customer Service・Field Service・Business Central だけ",
+        "管理・ライセンス・リファレンス・新着などシナリオになりにくい場所は外し、シナリオらしい場所は加点",
+        "機能群を 1 つも推定できない結果は捨てる"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "手順本文の更新",
+     "blocks": [
+      {
+       "ul": [
+        "比べるのは公式ページの番号付き手順と見出しの SHA256。ms.date だけの変化は変更扱いにしない",
+        "有効な更新 (is_active=1) は seed のマスタに被せて手順書に使う (AppServices.Master)。seed を同期しても消えない",
+        "方法: append (追記)・replace (置き換え)・manual (手で編集)・import (JSON から)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "非機能",
+   "sections": [
+    {
+     "title": "非機能要件",
+     "blocks": [
+      {
+       "items": [
+        [
+         "性能",
+         "取込は約 1〜2 分 (本文は並列 4 本)。⑦ の本文の取り直しは約 10〜70 秒。照合は GetDocDetails で一括取得する"
+        ],
+        [
+         "セキュリティ",
+         "接続は Windows 認証 (資格情報を持たない)。Web は認証不要の公開情報を GET するだけ。取得した HTML は解析してテキストにしてから保存する"
+        ],
+        [
+         "入力検証",
+         "画面の検証規則 (4.3)、seed の整合性検査、URL の形式"
+        ],
+        [
+         "ログ",
+         "取込ごとに t_spec_run_log に INFO / WARN / ERROR を記録 (ログの書き込み失敗で取込は止めない)"
+        ],
+        [
+         "エラー処理",
+         "未処理の例外はメッセージ ボックスで知らせる。取得の失敗は記録して続行。リリース計画は全ページそろわなければ反映しない"
+        ],
+        [
+         "可用性・保守",
+         "単体のデスクトップ アプリ。DB スクリプトは何度流しても安全。止まった取込は次の起動・取込で閉じる"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "設定",
+   "sections": [
+    {
+     "title": "設定項目",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "設定",
+         "既定値",
+         "説明"
+        ],
+        "rows": [
+         [
+          "接続文字列",
+          "Server=.\\SQLEXPRESS;Database=PpBuildNaviDb;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False;Application Name=PpBuildNavi;",
+          "探索順: 環境変数 PPNAVI_CONNECTION → 実行フォルダーの appsettings.json → 既定値"
+         ],
+         [
+          "HTTP タイムアウト",
+          "60 秒",
+          "SpecFetcher"
+         ],
+         [
+          "本文取得の並列数",
+          "4",
+          "SpecUpdateOptions.Parallelism"
+         ],
+         [
+          "リリース計画の最大ページ",
+          "60",
+          "無限ループ防止"
+         ],
+         [
+          "検索の表示上限",
+          "500 件",
+          "⑤"
+         ]
+        ],
+        "widths": [
+         "35mm",
+         "75mm",
+         "70mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ビルド・配置・運用",
+   "sections": [
+    {
+     "title": "手順",
+     "blocks": [
+      {
+       "code": "powershell -ExecutionPolicy Bypass -File build\\setup-database.ps1     # DB 作成\npowershell -ExecutionPolicy Bypass -File build\\create-shortcut.ps1     # build\\publish へ発行・ショートカット\ndotnet test tests\\PpNavi.Tests                                           # テスト"
+      },
+      {
+       "ul": [
+        "発行先には appsettings.json と seed フォルダーが一緒に出力される (作業フォルダーを発行先にする)。",
+        "手順テンプレートの追加・修正は seed\\*.txt を編集して再起動 (またはメニューの読み直し)。",
+        "バックアップの対象は PpBuildNaviDb (利用者が作った手順書 t_guide・追加したシナリオ u_scenario・手順の更新 t_step_update)。マスタは seed から作り直せる。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "テスト",
+   "sections": [
+    {
+     "title": "テストの種類と件数",
+     "blocks": [
+      {
+       "p": "xUnit で 223 件 (dotnet test --list-tests で数えた件数。Theory のデータ行を含む)。通常はネットワークに出ない。DB テストは PpBuildNaviDb_Test を自動作成する。"
+      },
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "主な内容"
+        ],
+        "rows": [
+         [
+          "ConditionTests",
+          "条件式の解析と評価"
+         ],
+         [
+          "SeedTests",
+          "seed の解析・整合性検査・同期"
+         ],
+         [
+          "SpecParserTests",
+          "目次・ページ・リリース計画・カタログ・検索の解析 (TestData の実データ)"
+         ],
+         [
+          "GuideBuilderTests",
+          "機能群の決め方・章立て・照合・注意ルール"
+         ],
+         [
+          "ExporterTests",
+          "HTML / Markdown / テキスト出力"
+         ],
+         [
+          "RepositoryTests",
+          "DB の読み書き"
+         ],
+         [
+          "SpecUpdateServiceTests",
+          "取込の流れ・失敗時の扱い"
+         ],
+         [
+          "ScenarioCandidateTests",
+          "候補の収集・絞り込み・追加"
+         ],
+         [
+          "StepContentTests",
+          "手順の内容更新・JSON 入出力"
+         ],
+         [
+          "SampleOutputTests",
+          "samples の手順書の生成"
+         ],
+         [
+          "LiveSpecTests (2)",
+          "PPNAVI_LIVE=1 のときだけ本物の Microsoft から取得して全参照ページの実在と候補の収集・検索を確かめる"
+         ]
+        ],
+        "widths": [
+         "45mm",
+         "135mm"
+        ]
+       }
+      },
+      {
+       "p": "画面の通し検証は build\\ui-e2e.ps1 (UI オートメーションで操作し PrintWindow で撮影)。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "制約事項・既知の課題",
+   "sections": [
+    {
+     "title": "制約事項",
+     "blocks": [
+      {
+       "ul": [
+        "最新仕様の取得は手動 (ボタン) のみ。定期実行の機能は無い。",
+        "リリース計画は Copilot Studio・Power BI・SharePoint を対象に含まない (取得元の仕様)。",
+        "Business Central の ja-jp ドキュメントは英語のまま提供されている。",
+        "画面の名称や配置は製品の更新で変わる。手順書の公式ドキュメント (最終更新日付き) を併せて確認する前提。",
+        "ライセンスの記載は判断材料であり、購入・契約の前に最新情報で確認する前提。",
+        "手順書の表示は WebBrowser (IE 相当) のため、HTML に CSS 変数・details 要素は使っていない。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ソースファイル一覧",
+   "appendix": true,
+   "sections": [
+    {
+     "title": "ファイルごとの役割",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "役割"
+        ],
+        "rows": [
+         [
+          "src/PpNavi.App/Program.cs",
+          "起動・接続確認・seed 同期・--tab"
+         ],
+         [
+          "src/PpNavi.App/MainForm.cs",
+          "メイン画面・メニュー"
+         ],
+         [
+          "src/PpNavi.App/UiTheme.cs",
+          "体裁"
+         ],
+         [
+          "src/PpNavi.App/Views/*.cs",
+          "7 タブと ViewBase / AppState"
+         ],
+         [
+          "src/PpNavi.App/Controls/*.cs",
+          "WishPanel・GuideBrowser"
+         ],
+         [
+          "src/PpNavi.Core/Data/AppConfig.cs・SqlDatabase.cs",
+          "接続文字列の読み込み・DB 接続"
+         ],
+         [
+          "src/PpNavi.Core/Seed/SeedParser.cs・SeedLoader.cs",
+          "seed の解析・検査・同期"
+         ],
+         [
+          "src/PpNavi.Core/Spec/SpecFetcher.cs",
+          "HTTP 取得と再試行"
+         ],
+         [
+          "src/PpNavi.Core/Spec/TocParser・PageParser・ReleasePlanParser・CatalogParser・LearnSearchParser・HtmlText・LearnUrls",
+          "取得データの解析・URL"
+         ],
+         [
+          "src/PpNavi.Core/Generation/Condition.cs・GuideBuilder.cs・FeatureGuesser.cs・SpecSnapshot.cs",
+          "条件式・手順書の組み立て・機能群の推定"
+         ],
+         [
+          "src/PpNavi.Core/Export/*.cs",
+          "HTML / Markdown / テキスト出力"
+         ],
+         [
+          "src/PpNavi.Core/Repositories/*.cs",
+          "マスタ・最新仕様・手順書・候補・更新の DB アクセス"
+         ],
+         [
+          "src/PpNavi.Core/Services/*.cs",
+          "AppServices・取込・候補・内容更新"
+         ],
+         [
+          "src/PpNavi.Core/Models/*.cs",
+          "データ型"
+         ],
+         [
+          "db/01_schema.sql",
+          "DB 定義"
+         ],
+         [
+          "seed/*.txt",
+          "手順テンプレート"
+         ],
+         [
+          "tests/PpNavi.Tests/*.cs",
+          "テスト 223 件・TestData"
+         ],
+         [
+          "build/*.ps1",
+          "DB 作成・発行・UI 通し検証"
+         ]
+        ],
+        "widths": [
+         "95mm",
+         "85mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
